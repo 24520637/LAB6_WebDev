@@ -1,6 +1,6 @@
 # Lab 6 | Himass & TanVuu Evidence Feed
 
-UIT - VNUHCM / S3T. EX-2 branches from EX-1 and adds Exercises 2.1 and 2.2.
+UIT - VNUHCM / S3T. EX-3 builds on EX-2 and adds Exercises 3.1 and 3.2.
 
 ## Run
 
@@ -75,18 +75,31 @@ Install a current stable Google Chrome, then run `npm run qa:sample` in one term
 
 The credential-free checks cover both real MCP transports, origin rejection, raw stdout framing, the native Gemini adapter's local discovery and tool calls, and a fixture model exercising the 20-step stop and patch approval. A credentialed Gemini run requires the developer's key. The browser accessibility tree helps inspect semantics. WCAG checks still use the axe and keyboard assertions in the Playwright suite.
 
+## Exercises 3.1 and 3.2
+
+Read the root [AGENTS.md](AGENTS.md) and the applicable scoped instructions in [src](src/AGENTS.md), [server](server/AGENTS.md) or [agent](agent/AGENTS.md). The workflow runs on pushes, pull requests, and merge-queue events. For repository-level merge enforcement, configure the GitHub Actions `verify` job as a required status check on the target branch. [Required status checks](https://docs.github.com/en/repositories/configuring-branches-and-merges-in-your-repository/managing-rulesets/available-rules-for-rulesets)
+
+Run `npm run audit:workspace` at the repository root. It invokes `check_env_leaks` and `audit_wcag_buttons` over MCP stdio. Each returns a status, scanned-file count, and redacted findings with locations. Findings or an incomplete audit produce a tool-level `isError` and a nonzero CLI exit. The Vitest suite demonstrates planted defects in temporary Git repositories.
+
+- The environment audit uses Git's tracked and unignored inventory and reports private environment paths without reading their contents. It searches current local source for credential patterns and sensitive literal assignments. Git history, external stores, and dynamic values require separate review.
+- The JSX audit checks native button semantics and common naming and toggle issues. Test dynamic names, keyboard access and focus using Playwright. Run `npm run qa:sample` and `npm run qa:observe` for live local Playwright MCP and DevTools evidence.
+- The QA model path requires a clean environment audit before remote source review. Model credentials stay in the CLI environment.
+
+See the [2026 career skills brief](docs/CAREER_SKILLS_2026.md) and the [timed live defense guide](docs/LIVE_DEFENSE.md).
+
 ## Check
 
 ```sh
 npm run typecheck
 npm run lint
 npm test
+npm run audit:workspace
 npm run build
 npx playwright install chromium
 npm run test:e2e
 ```
 
-CI runs these checks on pushes and pull requests. Automated accessibility checks cover the rendered sample feed and auth dialog. External services require deployment configuration and a live smoke test. The full deck and its exact Slide 23 contract were not available, so the schema follows the supplied exercise images and summary.
+CI runs these checks on pushes, pull requests and merge-queue events. Automated accessibility checks cover the rendered sample feed and auth dialog. External services require deployment configuration and a live smoke test. The full deck and exact reference implementations were unavailable, so the contracts follow the supplied exercise material.
 
 For EX-0, Lighthouse 13.6 reported 100/100 for accessibility on the production sample feed on December 18, 2026. The score applies to that rendered EX-0 page.
 
