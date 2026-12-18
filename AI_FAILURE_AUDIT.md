@@ -121,3 +121,42 @@ These defects were reproduced on December 18, 2026 during the MCP and agentic QA
 - **Detection** - Running lint with the sample present reported 1,517 errors in the generated minified JavaScript.
 - **Root cause** - Git ignored the new output directory, but ESLint had its own list of generated directories.
 - **Correction and retest** - Add `.qa-sample` to ESLint's ignores and leave real source checks enabled. Lint passed with the sample build still present, followed by 38 passing Vitest tests. Correction commit `9760fc7`.
+
+## EX-3 - Sprint 3 verification failures
+
+These entries describe actual draft failures observed on December 18, 2026. The intentional audit fixtures used synthetic values and were removed after testing.
+
+### 1. The remote-review preflight was inserted in the wrong scope
+
+- **Prompt** - T31.4 in [AI_PROMPTS.md](AI_PROMPTS.md) requests the audit tooling in the QA agent while preserving the approval gate.
+- **Faulty AI output** - `const envAudit = auditReportSchema.parse((await callTool(inspector, 'check_env_leaks')).structuredContent);` was inserted inside `requireApproval`. The model setup tried to read `envAudit` from a different function.
+- **Detection and cause** - TypeScript reported TS2304 for both `inspector` and `envAudit`. The edit matched the approval function's generic `try` block, where the inspector has not been created.
+- **Correction and retest** - Move the environment preflight into `main` after connecting the inspector and before calling either model path. TypeScript passed and the existing fixture-model approval tests passed. Correction commit `6bc6d59`.
+
+### 2. The credential-name rule missed the provider's property spelling
+
+- **Prompt** - T31.2 asks for credential-like literal detection without returning values.
+- **Faulty AI output** - The name regex included `secret` and `access_?key_?id` as suffixes, leaving `secretAccessKey` uncovered.
+- **Detection and cause** - The temporary-repo test expected four findings and received three. The source was parsed correctly, but the property matcher never considered the signing key's actual name.
+- **Correction and retest** - Add the `secret_?access_?key` form. The fixture now reports the line and a stable rule without serializing the synthetic value. Correction commit `6bc6d59`.
+
+### 3. JSON configuration skipped named credential inspection
+
+- **Prompt** - T31.2 asks for local environment and source auditing.
+- **Faulty AI output** - `if (!/\.[cm]?[jt]sx?$/i.test(path)) return findings;`
+- **Detection and cause** - A temporary `config.json` containing a synthetic `clientSecret` returned zero findings. The initial line scan only recognized provider-specific formats, and the early return excluded structured JSON properties from the named-literal rule.
+- **Correction and retest** - Parse JSON configurations with TypeScript's JSON parser and reuse the property visitor. The fixture returns one redacted finding for `config.json`. Correction commit `6bc6d59`.
+
+### 4. The JSX auditor accepted a known toggle without its pressed state
+
+- **Prompt** - T31.3 asks to check semantic actions, naming and pressed-state behavior.
+- **Faulty AI output** - The draft guarded state validation with `if (pressed && ...)` and had no check for a missing attribute.
+- **Detection and cause** - An explicitly named Verify fixture with no `aria-pressed` generated no finding. The initial checker handled broken attribute values but did not distinguish the lab's known toggle actions from ordinary command buttons.
+- **Correction and retest** - Apply a missing-state check to matching feed action names and retain separate validation for malformed values. Regressions pass for both a missing Verify state and valid native actions. Correction commit `6bc6d59`.
+
+### 5. A password fixture looked like a committed credential
+
+- **Prompt** - T31.4 requires the workspace audit to run alongside existing tests.
+- **Faulty AI output** - Including test sources in the audit exposed the inherited auth test literal `password: 'valid-password'` as indistinguishable from a named literal credential.
+- **Detection and cause** - The workspace command flagged the auth test line while the negative audit fixtures passed. The generic literal has no fixture marker.
+- **Correction and retest** - Use an explicitly named `fixture-password` in the auth test. Keep auditing test source for recognizable credential patterns. The clean worktree audit and existing password-schema test both pass. Correction commit `6bc6d59`.
