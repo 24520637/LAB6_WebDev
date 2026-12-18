@@ -264,3 +264,49 @@ EX-2 branches from the completed Sprint 2 history on EX-1. Plan first, then comm
 - **Files and dependencies** - T21.2, T22.2. `README.md`, `AI_FAILURE_AUDIT.md`, npm scripts and branch refs.
 - **Work** - Document the two protocol transports, local QA, approval and credential requirements. Record real draft failures and their correction commits. Push EX-2 after local gates and capture CLI or test evidence.
 - **Check** - Expect a clean branch matching GitHub and distinct planning, MCP, QA and audit commits. Report observed CI and whether a credentialed model call was possible.
+
+# EX-3 - Verification gates, defensive QA and career evidence
+
+Branch from the completed EX-2 history. Sprint 3 allows 120 to 155 minutes and reuses the established MCP server and browser QA. The supplied images define the available contract. The full reference slides 26 and 27 were unavailable.
+
+### T31.1 - Define repository and scoped instructions
+
+- **Dependencies and files** - EX-2 baseline. Update `AGENTS.md`; add `src/AGENTS.md`, `server/AGENTS.md`, and `agent/AGENTS.md`.
+- **Work** - Document Node setup, local commands, scoped inheritance, TypeScript conventions, sensitive handling and PR requirements.
+- **Check** - Read the root plus each scoped file and walk a frontend, API or MCP change through them. Expect runnable commands and clear, nonconflicting instructions for each path.
+
+### T31.2 - Implement read-only environment auditing
+
+- **Dependencies and files** - T31.1. Add `agent/audit-files.ts`, `agent/env-audit.ts` and fixture coverage in `agent/audit.test.ts`.
+- **Work** - Inspect bounded local source and Git environment-file state. Report credential indicators, tracked private environment files and unignored private environment paths without reading private environment contents.
+- **Check** - Run the fixture suite on a temporary Git directory with a synthetic credential, tracked and untracked env files, and ignored env controls. Expect rule IDs and relative locations, with no secret excerpts.
+
+### T31.3 - Implement the JSX button audit
+
+- **Dependencies and files** - T31.1. Add `agent/button-audit.ts`; extend `agent/audit.test.ts`.
+- **Work** - Inspect JSX via the TypeScript parser. Detect non-native buttons, missing accessible names and invalid pressed semantics. Accept named native actions and genuine links.
+- **Check** - Run intentional defect and compliant component fixtures. Expect actionable findings and a clean result for the compliant fixture. Treat rendered accessibility checks as separate evidence.
+
+### T31.4 - Expose structured MCP results and wire verification
+
+- **Dependencies and files** - T31.2, T31.3. Add `agent/audit-tools.ts`, `agent/audit-main.ts`; update `agent/mcp.ts`, `agent/mcp.test.ts`, `agent/qa-agent.ts`, `agent/qa-main.ts`, `package.json` and `.github/workflows/ci.yml`.
+- **Work** - Register the two named tools with strict schemas. Return structured findings with isError on a defect. Integrate read-only results into the QA agent and run both from a local CLI and CI. Preserve the type, lint, unit, build and browser gates.
+- **Check** - Use a modern MCP client against a temporary fixture. Expect findings, protocol recovery and a clean baseline on the real repository. Run the full verification workflow and collect Playwright MCP evidence.
+
+### T32.1 - Write the 2026 skills brief
+
+- **Dependencies and files** - EX-2 baseline. Add `docs/CAREER_SKILLS_2026.md`.
+- **Work** - Compare routine boilerplate to six evidence-backed differentiators. Verify primary survey claims and translate each skill into a concrete portfolio artifact.
+- **Check** - Verify each number, date, audience and link against its source. Expect all six skills and no unsupported numerical claim.
+
+### T32.2 - Prepare the live defense
+
+- **Dependencies and files** - T31.4, T32.1. Add `docs/LIVE_DEFENSE.md` and update `README.md`.
+- **Work** - Prepare three 60-second defense rounds with architecture, bounded debugging and commit-review evidence. Distinguish an intentional fixture from an actual AI failure.
+- **Check** - Rehearse the specified actions against the repo. Expect evidence for an end-to-end upload boundary, one deterministic bug regression and a focused commit review.
+
+### T33.1 - Audit, verify and publish
+
+- **Dependencies and files** - T31.4, T32.2. Update `AI_FAILURE_AUDIT.md` last and verify local and remote EX-3 refs.
+- **Work** - Sequence planning, governance and QA, career and defense documentation, then verified audit entries. Cite correction commits for observed failures and capture final CI evidence.
+- **Check** - Verify the audit-only last commit, matching branch heads and actual CI status.

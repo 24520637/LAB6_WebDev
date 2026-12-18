@@ -339,3 +339,61 @@
 > **Implementation** - Document local MCP commands, QA inputs, Gemini settings, patch review, and the limits of the recorded evidence. Record only reproduced draft failures with prompts, excerpts, detection, cause, correction, retest and correction hashes. Keep the planning, MCP, QA agent and audit commits separate on EX-2.
 >
 > **Verification** - Run local compile, lint, unit, application build and browser gates. Capture the real QA evidence and final CI status, and compare local and remote EX-2 heads.
+
+## EX-3 subtask execution prompts
+
+### T31.1 - Write hierarchical AGENTS guidance
+
+> **Prerequisites and files** - EX-2 baseline. Update `AGENTS.md`, `src/AGENTS.md`, `server/AGENTS.md` and `agent/AGENTS.md`.
+>
+> **Implementation** - Put Node setup, required gate commands, English documentation style, boundary rules and PR evidence at the root. Add concise path-specific rules for React, Express and MCP. Explicitly state how deeper files refine shared guidance.
+>
+> **Verification** - Review a change in each directory and run the referenced commands as available. Expect clear scope and usable procedures.
+
+### T31.2 - Audit local environment leaks without disclosing values
+
+> **Prerequisites and files** - T31.1. Add `agent/audit-files.ts`, `agent/env-audit.ts` and cases in `agent/audit.test.ts`.
+>
+> **Implementation** - Enumerate entitled Git files using argument arrays. Enforce local containment and a bounded read size. Identify credential-like source literals, tracked private env paths and visible unignored env paths. Keep private env file contents outside the scanner and return only paths, lines, rule IDs and fixed descriptions.
+>
+> **Verification** - Plant synthetic values in a temporary Git fixture. Check that an ignored env is clean, visible and tracked private env files are flagged independently, and the report never contains fixture values.
+
+### T31.3 - Audit semantic buttons through JSX
+
+> **Prerequisites and files** - T31.1. Add `agent/button-audit.ts` and extend `agent/audit.test.ts`.
+>
+> **Implementation** - Parse JSX and detect clickable non-native elements, icon-only and empty native buttons, or broken pressed semantics. Accept labeled native actions, valid links, and accessible names from named content. Keep static findings separate from runtime checks.
+>
+> **Verification** - Cover a synthetic clickable div, unnamed button, invalid pressed state and compliant fixture. Expect stable rule IDs and source positions.
+
+### T31.4 - Integrate MCP audits and required checks
+
+> **Prerequisites and files** - T31.2 and T31.3. Edit `agent/audit-tools.ts`, `agent/audit-main.ts`, `agent/mcp.ts`, `agent/mcp.test.ts`, `agent/qa-agent.ts`, `agent/qa-main.ts`, `package.json` and `.github/workflows/ci.yml`.
+>
+> **Implementation** - Register check_env_leaks and audit_wcag_buttons on the existing v2 server. Return validated structuredContent with isError when findings exist. Run the audits locally and in CI, and expose them as read-only evidence in agent review. Keep CI on push, pull request and merge queue events with stable verification status.
+>
+> **Verification** - Run a fixture via MCP, the real-repo audit, TypeScript, ESLint, Vitest, the production build and Playwright. Execute the existing Playwright MCP snapshot flow against the sample feed.
+
+### T32.1 - Create a source-checked skills brief
+
+> **Prerequisites and files** - EX-2 baseline. Write `docs/CAREER_SKILLS_2026.md`.
+>
+> **Implementation** - Verify the Stanford, Stack Overflow, Octoverse, and State of JavaScript or React evidence. State the population, measure, year and scope where meaningful. Explain all six differentiators with concrete lab artifacts. Omit slide figures that cannot be substantiated.
+>
+> **Verification** - Follow the source links and confirm that all figures and interpretations match the primary evidence.
+
+### T32.2 - Prepare the timed live defense
+
+> **Prerequisites and files** - T31.4 and T32.1. Edit `docs/LIVE_DEFENSE.md` and `README.md`.
+>
+> **Implementation** - Write three 60-second exercises for the upload boundary, bounded AI debugging and PR ownership. Give each round a concrete artifact and pass condition. Label synthetic intent and real audit findings accurately.
+>
+> **Verification** - Confirm each command and source path on EX-3. Expect a runnable walkthrough and a clear evidence checklist.
+
+### T33.1 - Audit and publish EX-3
+
+> **Prerequisites and files** - T31.4 and T32.2. Update `AI_FAILURE_AUDIT.md` in the final commit.
+>
+> **Implementation** - Keep the planning, governance and QA, career and defense, and audit commits focused. Record each real defective draft with prompt, faulty output, root cause, correction test, and exact correction commit. Push EX-3 without modifying earlier exercise branches.
+>
+> **Verification** - Compare local and remote heads, inspect the final commit's path list, and report the observed CI result and artifact links.

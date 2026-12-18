@@ -45,3 +45,10 @@ UIT - VNUHCM / S3T. This handbook consolidates the supplied Part 1 and Part 2 ru
 - Require passing GitHub Actions checks before merge. Run TypeScript with zero errors, ESLint, Vitest with 401, 500, timeout and AbortController scenarios, and Playwright E2E tests.
 - Retired patterns include ReactDOM.render, gridfs-stream, multer-gridfs-storage, Mongoose 5 error-first callbacks and useNewUrlParser/useUnifiedTopology flags, Firebase v8 namespaced APIs, MUI v4 makeStyles, Create React App, Node form-data imports in browsers, and *.herokuapp.com endpoints.
 - The Part 1 overview assigns 20% to each of Homeworks 1 to 3. Live defense has three 60-second phases: explain architecture and security without AI, debug an injected fault with AI and independent verification, and defend the PR or diff from first principles.
+
+## EX-3 verification and evidence
+
+- Root AGENTS.md defines setup, commands, shared boundaries and PR review. Scoped AGENTS.md files refine instructions for frontend, server and agent code.
+- Run TypeScript, ESLint, Vitest and Playwright on pushes and pull requests. Exercise the defensive MCP audits on the repository and test intentional defects in temporary fixtures with synthetic values.
+- Publish structured MCP findings containing stable rule IDs and file locations. Do not emit source lines, credential values or absolute developer paths.
+- Treat career figures as dated observations with a defined survey population or measurement basis. Verify numerical claims against primary sources before quoting them.
