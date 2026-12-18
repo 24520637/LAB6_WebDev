@@ -1,0 +1,38 @@
+# Lab 6 project rules
+
+UIT - VNUHCM / S3T. This handbook consolidates the supplied Part 1 and Part 2 rules summary, the supplied Exercise 0.1 and 0.2 images, and compatible personal rules from the Lab 5 project. The complete deck and the full Part 2 Slide 23 contract were not supplied. The protocol and dependency versions below are course requirements for their respective tasks.
+
+## Git and AI governance
+
+- Maintain root AGENTS.md in the AAIF convention. Nested instructions can specialize root guidance in a monorepo. Keep AI_FAILURE_AUDIT.md, .env.example, an architecture README, and an atomic Git history.
+- Record every verified AI hallucination or faulty draft with the date and context, original prompt, exact fragment or API, how it was detected, architectural root cause, correction, verification, and verified correction commit hash. Include at least three real entries for this submission. The audit is worth 15% of the lab grade.
+- Inspect before editing. Define contracts before implementation, make focused changes, verify behavior independently, and distinguish tests, assumptions, and live integration evidence. Do not fake success, omit errors, or log secrets or personal data.
+- Never commit credentials, private keys, or real .env files. Ignore them. Use VITE_* only for settings intended to be public. Keep Firebase Admin, R2, S3, Cloudinary and Pusher signing secrets server-side. Do not use retired *.herokuapp.com endpoints.
+
+## React, TypeScript and the evidence feed
+
+- Use React 19 createRoot from react-dom/client, strict TypeScript, function components, and Zod v4 runtime contracts, including credentials and registration. Use modular Firebase v10 or later. Own a stable auth observer with cleanup. Typing in a form must not resubscribe.
+- Use a native dialog, useId and linked labels, native form onSubmit, semantic landmarks and headings, keyboard-visible focus, and accessible status/error feedback. Target WCAG 2.2 AA and Lighthouse at least 95. Check responsive layouts and reserve image space for meaningful assets.
+- Ship typed PostProps and StoryProps with StoriesStrip, EvidenceUploadForm and PostStream. Use stable key={post._id}, immutable state updates, and real Like, Verify and Share buttons with a dynamic aria-label and aria-pressed. Remove clickable divisions and console calls in JSX.
+- Use native browser FormData and allow the browser to set the multipart boundary. Reject empty or oversized media and file types outside image/jpeg, image/png and image/webp before requesting signing. The maximum is 5 MiB.
+- Validate Pusher event data and apply deltas by _id. Prepend new posts and avoid refetching the feed for every event. Release the channel and client with unbind_all(), unsubscribe() and disconnect(). Cancel obsolete requests and handle stale responses.
+- Use const by default. Avoid var, implicit globals, keypress/keyCode/which, inline HTML event attributes, raw HTML injection, eval, blocking window.alert, in-place state mutations, unstable keys, and needless synchronous layout work. Prefer text rendering, semantic HTML and scoped CSS. Keep Hooks at the top level and effect dependencies accurate.
+
+## Backend and storage
+
+- Use Express 5 with native async error forwarding. Use Mongoose 8 with timestamps: true, an index on { createdAt: -1 }, and lean() for read-only queries.
+- Authenticate mutations with a Firebase v10+ Bearer token guard. Respond with 401 for invalid or missing tokens. Enforce moderator authorization server-side for verification.
+- Prefer signed direct uploads to Cloudflare R2 or AWS S3, using a short-lived presigned PUT URL (for example 120 to 300 seconds) bound to ContentType. Cloudinary signed uploads are allowed with a maximum signature lifetime of 3600 seconds. Keep heavy media bytes off the Node API. Verify the actual asset and ownership before publication.
+- When using Multer, require at least 2.3.0 under the supplied course policy for GHSA-qvfw-j98x-7q72. Enforce size limits and inspect magic bytes at the trusted boundary.
+
+## MCP and agent loops
+
+- For MCP v2 under the course specification dated 2026-07-28, use @modelcontextprotocol/server and zod/v4. Call server.registerTool() with inputSchema and outputSchema. Return structuredContent for typed results and { isError: true, content: [...] } for recoverable tool errors.
+- For stdio, keep stdout exclusively for JSON-RPC and send all diagnostics to stderr with console.error. For Streamable HTTP, bind to 127.0.0.1 and validate Origin, returning 403 for a mismatch.
+- Bound every ToolLoopAgent with stopWhen, for example isStepCount(15) or isStepCount(20). Gate file and state mutations through toolApproval, for example { applyPatch: 'user-approval' }.
+
+## Gates, retired APIs and assessment
+
+- Require passing GitHub Actions checks before merge. Run TypeScript with zero errors, ESLint, Vitest with 401, 500, timeout and AbortController scenarios, and Playwright E2E tests.
+- Retired patterns include ReactDOM.render, gridfs-stream, multer-gridfs-storage, Mongoose 5 error-first callbacks and useNewUrlParser/useUnifiedTopology flags, Firebase v8 namespaced APIs, MUI v4 makeStyles, Create React App, Node form-data imports in browsers, and *.herokuapp.com endpoints.
+- The Part 1 overview assigns 20% to each of Homeworks 1 to 3. Live defense has three 60-second phases: explain architecture and security without AI, debug an injected fault with AI and independent verification, and defend the PR or diff from first principles.
