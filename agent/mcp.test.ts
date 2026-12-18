@@ -66,7 +66,7 @@ it('negotiates MCP 2026-07-28 over stdio and returns structured component data',
   expect(client.getProtocolEra()).toBe('modern');
   expect(client.getDiscoverResult()).toBeDefined();
   const tools = (await client.listTools({}, { timeout: 3_000 })).tools;
-  expect(tools.map(({ name }) => name)).toEqual(['list_components', 'read_component']);
+  expect(tools.map(({ name }) => name)).toEqual(['list_components', 'read_component', 'check_env_leaks', 'audit_wcag_buttons']);
   expect(tools[1]?.outputSchema).toMatchObject({ type: 'object' });
   const reply = await client.callTool({ name: 'read_component', arguments: { path: 'src/App.tsx' } }, { timeout: 3_000 });
   expect(reply.structuredContent).toMatchObject({ path: 'src/App.tsx', sha256: expect.stringMatching(/^[a-f0-9]{64}$/),

@@ -16,7 +16,8 @@
     "qa:sample": "tsx agent/sample.ts",
     "qa:observe": "tsx agent/qa-main.ts observe",
     "qa:review": "tsx --env-file-if-exists=.env.local agent/qa-main.ts review",
-    "qa:gemini-http": "tsx --env-file-if-exists=.env.local agent/qa-main.ts gemini-http"
+    "qa:gemini-http": "tsx --env-file-if-exists=.env.local agent/qa-main.ts gemini-http",
+    "audit:workspace": "tsx agent/audit-main.ts"
   },
   "repository": {
     "type": "git",

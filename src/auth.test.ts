@@ -7,6 +7,6 @@ it('rejects short passwords before calling Firebase', () => {
 
 it('rejects display names longer than the 80-character feed contract', () => {
   expect(registrationSchema.safeParse({
-    email: 'test@example.com', password: 'valid-password', displayName: 'x'.repeat(81),
+    email: 'test@example.com', password: 'fixture-password', displayName: 'x'.repeat(81),
   }).success).toBe(false);
 });

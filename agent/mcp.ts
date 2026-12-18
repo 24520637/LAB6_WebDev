@@ -3,6 +3,7 @@ import { createMcpHandler, McpServer } from '@modelcontextprotocol/server';
 import { toNodeHandler } from '@modelcontextprotocol/node';
 import { z } from 'zod/v4';
 import { componentPaths, readComponent, sourceSchema } from './components';
+import { registerAudits } from './audit-tools';
 
 export const protocolRevision = '2026-07-28';
 const metadata = { name: 'lab6-ui-inspector', version: '1.0.0' };
@@ -37,6 +38,7 @@ export function createInspector(root: string) {
       return { isError: true, content: [{ type: 'text', text: 'Component is unavailable. Use a path returned by list_components.' }] };
     }
   });
+  registerAudits(server, root);
   return server;
 }
 

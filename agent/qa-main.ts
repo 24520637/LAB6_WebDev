@@ -9,6 +9,7 @@ import { callTool, connectHttpInspector, connectStdioInspector } from './mcp-cli
 import { createQaAgent } from './qa-agent';
 import { nativeReadOnlyTools } from './native-gemini';
 import { reviewRepair } from './repair';
+import { auditReportSchema } from './audit-files';
 
 const mode = z.enum(['observe', 'review', 'gemini-http']).parse(process.argv[2] ?? 'observe');
 const model = process.env.LAB_GEMINI_MODEL ?? 'gemini-2.5-flash';
@@ -45,6 +46,8 @@ async function main() {
     ? await connectHttpInspector(endpoint ?? 'http://127.0.0.1:4318/mcp')
     : await connectStdioInspector(process.cwd());
   try {
+    const envAudit = auditReportSchema.parse((await callTool(inspector, 'check_env_leaks')).structuredContent);
+    if (envAudit.status !== 'clean') throw new Error('The workspace environment audit must pass before sending source to Gemini.');
     if (mode === 'gemini-http') {
       const gemini = new GoogleGenAI({ apiKey, httpOptions: { timeout: 30_000 } });
       const response = await gemini.models.generateContent({
@@ -60,6 +63,10 @@ async function main() {
     let layout: ReturnType<typeof inspectLayout> | undefined;
     let runtime: ReturnType<typeof inspectRuntime> | undefined;
     const agent = createQaAgent(google(model), {
+      async audits() {
+        const jsx = auditReportSchema.parse((await callTool(inspector, 'audit_wcag_buttons')).structuredContent);
+        return { environment: envAudit, buttons: jsx };
+      },
       layout: () => layout ??= inspectLayout(),
       runtime: () => runtime ??= inspectRuntime(),
       async component(path) {
