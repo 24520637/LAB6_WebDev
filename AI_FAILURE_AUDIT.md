@@ -46,3 +46,34 @@ These defects were reproduced on December 18, 2026. The first Vitest run produce
 - **Root cause:** With no declared icon, Chrome requested the implicit favicon path, which did not exist in the scaffold.
 - **Correction:** Declare a data URL favicon target so no network resource is requested.
 - **Retest:** The Playwright console collector received no warnings or errors from the page. Correction commit `46a38fc`.
+
+## EX-1 - Sprint 2 draft failures
+
+These three defects were reproduced on December 18, 2026 while implementing the direct R2 upload and Express API. The corrections were made in the AI-assisted session and independently verified by the recorded checks.
+
+### 1. Blank captions passed into the upload side-effect sequence
+
+- **Prompt reference** - T11.1 and T05.1 in [AI_PROMPTS.md](AI_PROMPTS.md) specify a metadata-only finalization and an early input check.
+- **AI-generated code** - `const token = await getToken();` ran before `const metadata = finalizationSchema.parse({ caption, ticket: grant.ticket, mediaUrl: grant.mediaUrl });`. That schema ran after the provider PUT.
+- **Detection** - `src/api.test.ts` called the upload function directly with a three-space caption. The test expected no token lookup and recorded one call.
+- **Root cause** - UI-level caption checks did not protect the API helper's callers. The helper validated the caption as part of finalization, after starting external work.
+- **Correction** - Validate the trimmed caption with the shared schema before obtaining credentials or starting signing. Use the validated caption when constructing the finalization payload.
+- **Retest** - `npm test` passed the blank-caption regression, including zero calls to the token getter. Correction commit `6139f6a`.
+
+### 2. Storage cleanup called a Node method on a portable SDK stream type
+
+- **Prompt reference** - T12.1 in [AI_PROMPTS.md](AI_PROMPTS.md) requires a bounded ranged read before publication.
+- **AI-generated code** - `prefix.Body?.destroy();`
+- **Detection** - `npm run typecheck` reported TS2339. The AWS SDK's response type includes Blob and other portable payload types that do not expose Node's `destroy()`.
+- **Root cause** - The draft assumed that a portable SDK payload type had Node-only methods without narrowing it to the implementation used at runtime.
+- **Correction** - Narrow the payload to a Node `Readable` before destroying it when the provider response fails the declared range check.
+- **Retest** - TypeScript succeeded. The unit test supplied an ordinary Node stream with a full-response status, verified it was destroyed, and confirmed no copy command was issued. Correction commit `a128cbc`.
+
+### 3. A missing multipart boundary returned an internal server error
+
+- **Prompt reference** - T12.3 in [AI_PROMPTS.md](AI_PROMPTS.md) requests route-local Multer, input validation, and controlled responses for rejected avatar uploads.
+- **AI-generated code** - `parseAvatar(req, res, (error: unknown) => error ? reject(error) : resolve());`
+- **Detection** - The HTTP test in `server/app.test.ts` sent an ordinary multipart request without its required boundary. The response was 500 where the test expected 400.
+- **Root cause** - The parser reported a generic malformed-request error. The handler mapped Multer's typed limit errors, leaving ordinary parser errors to the generic internal error response.
+- **Correction** - Classify parser-boundary errors in the avatar adapter as sanitized 400 responses while preserving explicit Multer limit errors for 413 or 400 handling.
+- **Retest** - The HTTP fixture now receives 400 without a storage call. The oversized file still receives 413 and a signature mismatch still receives 415. Correction commit `a128cbc`.
