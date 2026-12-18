@@ -9,7 +9,8 @@
     "typecheck": "tsc --noEmit",
     "lint": "eslint .",
     "test": "vitest run",
-    "test:e2e": "playwright test"
+    "test:e2e": "playwright test",
+    "dev:api": "tsx --env-file-if-exists=.env.local server/index.ts"
   },
   "repository": {
     "type": "git",
@@ -24,7 +25,13 @@
   },
   "homepage": "https://github.com/24520637/LAB6_WebDev#readme",
   "dependencies": {
+    "@aws-sdk/client-s3": "^3.1169.0",
+    "@aws-sdk/s3-request-presigner": "^3.1169.0",
+    "express": "^5.3.0",
     "firebase": "^13.5.1",
+    "firebase-admin": "^14.5.1",
+    "mongoose": "^8.24.15",
+    "multer": "2.5",
     "pusher-js": "^8.6.0",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
@@ -34,6 +41,8 @@
     "@axe-core/playwright": "^4.14.1",
     "@playwright/test": "^1.66.1",
     "@testing-library/react": "^16.3.3",
+    "@types/express": "^5.0.6",
+    "@types/multer": "^2.3.0",
     "@types/node": "^22.20.8",
     "@types/react": "^19.3.4",
     "@types/react-dom": "^19.3.0",
@@ -42,9 +51,15 @@
     "eslint-plugin-react-hooks": "^7.1.1",
     "globals": "^17.15.0",
     "jsdom": "^26.1.0",
+    "tsx": "^4.23.16",
     "typescript": "^5.9.3",
     "typescript-eslint": "^8.76.0",
     "vite": "^7.3.8",
     "vitest": "^5.1.2"
+  },
+  "overrides": {
+    "mongoose": {
+      "mongodb": "6.22.0"
+    }
   }
 }

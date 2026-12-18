@@ -1,6 +1,6 @@
 # Lab 6 | Himass & TanVuu Evidence Feed
 
-UIT - VNUHCM / S3T. Sprint 1, Exercises 0.1 and 0.2.
+UIT - VNUHCM / S3T. The EX-1 branch builds on Exercises 0.1 and 0.2 and adds Sprint 2 Exercises 1.1 and 1.2.
 
 ## Run
 
@@ -17,18 +17,43 @@ Open the local address printed by Vite. With no environment settings, the app sh
 
 - **Exercise 0.1** mounts React 19 with createRoot and StrictMode. The session hook owns a single modular Firebase observer per mounted effect and releases it on cleanup. The auth dialog uses native submission, labels linked with useId, and Zod credential and registration contracts.
 - **Exercise 0.2** composes StoriesStrip, EvidenceUploadForm and PostStream. React keys use persisted entity IDs. Post and story event payloads are validated with Zod. Pusher events update the relevant entries by ID and have no snapshot network side effect. A delayed initial snapshot cannot overwrite deltas that arrived while it was loading. When the effect closes, it unbinds the channel, unsubscribes it, and disconnects the client.
-- **Upload** checks file size and MIME before requesting credentials or a ticket. The client uses browser FormData and allows Fetch to serialize its boundary. Heavy image bytes go directly to the signed Cloudinary image endpoint. The post enters the feed only after the signed-in API finalizes and returns a valid post.
+- **Exercise 1.1** checks size, MIME, and caption before requesting a ticket. `ImageUpload` shows native XMLHttpRequest progress while the browser sends the original File to a signed Cloudflare R2 PUT. The post enters the feed after an authenticated JSON finalization returns it.
+- **Exercise 1.2** uses Express 5 async routes and Firebase Admin identity verification. Only a bounded, validated avatar option uses Multer 2.5 in application memory. Mongoose 8 keeps post metadata with timestamps, a unique upload ID and a chronological compound index.
 - **Verification** is enabled for sessions with the Firebase custom claim `moderator: true`. The API must enforce that claim on every verification mutation.
 
-## External integration contract
+## Configure the live API
 
-The exercise ships the frontend. Configure Firebase email/password auth and authorized domains, a Pusher channel app, and an evidence API that implements these contracts. With a separate API origin, allow the frontend origin and the Authorization and Content-Type request headers. Use HTTPS for hosted deployments.
+Copy `.env.example` to `.env.local`. Set `VITE_API_BASE_URL` to the API origin, for example `http://127.0.0.1:3001`. Set `APP_ORIGIN` to the exact browser origin printed by Vite, including host and port. Sample mode remains available with no API origin.
 
-- `GET /posts` returns `{ posts: PostProps[], stories: StoryProps[] }`. Provide newest-first posts. Each post carries `_id`, `author`, `caption`, ISO `createdAt`, `verified`, and an optional HTTPS `imageUrl`. Stories carry `_id`, `title`, and ISO `createdAt`.
-- `POST /uploads/sign` accepts `{ mime, bytes }` and returns `{ uploadUrl, fields: { api_key, timestamp, signature, public_id } }`. The signer assigns a unique public ID, binds it to the uploader, limits ticket lifetime, and restricts valid formats and size at the trusted boundary. Cloudinary requires the signed fields and file in the provider request. [Cloudinary upload signatures](https://cloudinary.com/documentation/authentication_signatures)
-- `POST /posts` accepts `{ caption, publicId }` and returns a single saved `PostProps`. Verify asset ownership, type, size, and upload ticket before writing. Make finalization idempotent by ticket or public ID and retire orphaned uploads.
-- `PATCH /posts/:id/verification` accepts `{ verified }` and returns the saved `PostProps`. Return 401 for a missing or invalid Firebase ID token and 403 for a valid token without the moderator claim. All three mutation endpoints require a Bearer ID token. [Firebase Auth on the web](https://firebase.google.com/docs/auth/web/get-started-react)
-- Publish `post-created`, `post-updated` and `story-created` on `evidence-feed` after the associated write succeeds. Event bodies use the corresponding entity schema without a wrapper. This public channel must only carry information approved for public display. [Pusher events](https://pusher.com/docs/channels/using_channels/events/)
+- Enable Firebase email/password sign-in and configure the public web settings. Set the matching server project ID and use Firebase Admin Application Default Credentials. If a local credential file is needed, set its path via `GOOGLE_APPLICATION_CREDENTIALS` and keep the file outside Git. Grant `moderator: true` via trusted Firebase administration for verified-post operations. [Firebase ID token verification](https://firebase.google.com/docs/auth/admin/verify-id-tokens)
+- Use separate R2 buckets in one account. Keep the staging bucket private and enable a CDN custom domain only for the publication bucket. Use a server-scoped object read/write token for those buckets. Set lifecycle expiration on staging `incoming/` objects after one day. The CDN reads `posts/` and `avatars/` assets and should serve image responses with `X-Content-Type-Options: nosniff`.
+- Allow the configured browser origin to send PUT to the staging bucket. Allow `Content-Type` and `If-None-Match` in the bucket CORS policy. Use the returned R2 S3 URL exactly. The browser supplies the signed `Content-Length` for the File automatically. [R2 presigned URLs](https://developers.cloudflare.com/r2/api/s3/presigned-urls/) [R2 CORS](https://developers.cloudflare.com/r2/buckets/cors/)
+- Configure MongoDB with an explicit trusted `mongodb://` URI and SCRAM credentials as applicable. Use TLS for hosted MongoDB. Provide at least 32 random bytes for `UPLOAD_TICKET_SECRET`. Only the public settings in the example use the `VITE_` prefix.
+
+Run the API and frontend in separate terminals.
+
+```sh
+npm run dev:api
+npm run dev
+```
+
+### HTTP contract
+
+- `GET /api/v2/posts` returns the newest 100 posts and a stories array. A post exposes `_id`, `author`, `caption`, ISO `createdAt`, `verified` and HTTPS `imageUrl`.
+- `POST /api/v2/media/sign` accepts a Bearer token and `{ mime, bytes }` for JPEG, PNG or WebP from 1 byte to 5 MiB. It returns `{ uploadUrl, headers, mediaUrl, ticket }`.
+- `POST /api/v2/posts` accepts a Bearer token and `{ caption, mediaUrl, ticket }`. It verifies and publishes the uploaded object, then returns the saved post. Retries reuse the same post while the ticket remains valid.
+- `PATCH /api/v2/posts/:id/verification` accepts a Bearer token with a moderator claim and `{ verified }`. It returns the updated post.
+- `POST /api/v2/media/avatar` accepts a Bearer token and one multipart `avatar` file. There is a 256 KiB cap and a four-upload in-process concurrency cap. It returns `{ mediaUrl }` for a valid image signature.
+
+Signing binds the staging URL to the exact MIME and byte count for 120 seconds and requires a create-only PUT. The separate 15-minute finalization ticket binds the object to the Firebase UID. The API compares the caller's CDN URL with its own derived URL, then compares R2 metadata to the ticket and reads at most a 12-byte image prefix. An ETag condition ties that inspection to the storage-side copy. MongoDB persists the resulting CDN URL, caption, author UID and state, with a unique upload ID for retries. Full image decoding and content moderation remain separate concerns. [R2 S3 compatibility](https://developers.cloudflare.com/r2/api/s3/api/)
+
+The EX-0 Pusher client remains available for event producers. EX-1 serves an empty stories array in live mode and does not add a Pusher publisher. A successful upload immediately updates the local feed.
+
+### Dependency and verification scope
+
+The course requires Mongoose 8. This branch pins its MongoDB driver to 6.22.0 for the timeout-related fix and restricts startup to standard connection strings with SCRAM if an auth mechanism is explicit. npm still reports the SRV and OIDC driver advisories against this dependency line. The app does not enable those connection modes. Review the dependency requirement before production deployment. [MongoDB SRV advisory](https://github.com/advisories/GHSA-qmhq-mh7j-xr7c) [MongoDB OIDC advisory](https://github.com/advisories/GHSA-c5cf-gf4q-92vj) [MongoDB timeout advisory](https://github.com/advisories/GHSA-77w5-j825-v4qm)
+
+Tests use fixture credentials and injected Firebase, R2 transport, and repository substitutes. The signer generates and verifies SigV4 fields locally. Live Cloudflare, Firebase, and MongoDB settings were unavailable, as were the exact reference contracts in Slides 24 and 25.
 
 ## Check
 
@@ -43,6 +68,6 @@ npm run test:e2e
 
 CI runs these checks on pushes and pull requests. Automated accessibility checks cover the rendered sample feed and auth dialog. External services require deployment configuration and a live smoke test. The full deck and its exact Slide 23 contract were not available, so the schema follows the supplied exercise images and summary.
 
-The local Chrome run passed all three Playwright cases. Lighthouse 13.6 reported 100/100 for accessibility on the production sample feed on December 18, 2026. The Lighthouse score applies to that rendered page.
+For EX-0, Lighthouse 13.6 reported 100/100 for accessibility on the production sample feed on December 18, 2026. The score applies to that rendered EX-0 page.
 
 See [PROJECT_RULES.md](PROJECT_RULES.md), [TASK_DECOMPOSITION.md](TASK_DECOMPOSITION.md), [AI_PROMPTS.md](AI_PROMPTS.md) and [AI_FAILURE_AUDIT.md](AI_FAILURE_AUDIT.md).
