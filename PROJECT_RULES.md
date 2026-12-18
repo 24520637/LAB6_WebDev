@@ -38,6 +38,7 @@ UIT - VNUHCM / S3T. This handbook consolidates the supplied Part 1 and Part 2 ru
 - For MCP v2 under the course specification dated 2026-07-28, use @modelcontextprotocol/server and zod/v4. Call server.registerTool() with inputSchema and outputSchema. Return structuredContent for typed results and { isError: true, content: [...] } for recoverable tool errors.
 - For stdio, keep stdout exclusively for JSON-RPC and send all diagnostics to stderr with console.error. For Streamable HTTP, bind to 127.0.0.1 and validate Origin, returning 403 for a mismatch.
 - Bound every ToolLoopAgent with stopWhen, for example isStepCount(15) or isStepCount(20). Gate file and state mutations through toolApproval, for example { applyPatch: 'user-approval' }.
+- Exercises 2.1 and 2.2 on EX-2 use the same local QA workflow. The custom MCP server exposes read-only component inspection. Keep browser tools on a disposable local sample page. Console, request and trace evidence informs UI review. Only an explicitly approved, reviewed source replacement can write a component file.
 
 ## Gates, retired APIs and assessment
 

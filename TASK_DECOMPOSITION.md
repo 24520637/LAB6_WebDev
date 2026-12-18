@@ -230,3 +230,37 @@ The 75 to 120 minute sprint extends EX-0. Use private Cloudflare R2 staging and 
 - **Dependencies and files** - T13.1. `AI_FAILURE_AUDIT.md`, local and remote EX-1 refs.
 - **Work** - Put planning before `feat(media)` and `feat(api)`. Record reproduced defects and exact correction hashes in the audit-only final commit. Push EX-1 and compare local and remote revisions.
 - **Check** - Expect distinct feature commits, accurate audit references and matching branch heads. Report the actual CI result.
+
+# EX-2 - Exercises 2.1 and 2.2 work breakdown
+
+EX-2 branches from the completed Sprint 2 history on EX-1. Plan first, then commit the MCP server, then the QA agent, and add the reproduced audit entries last.
+
+### T21.1 - Register typed component inspection
+
+- **Files and dependencies** - Existing React source. `agent/components.ts`, `agent/mcp.ts`, `agent/mcp.test.ts`.
+- **Work** - Register component listing and reading with the split server package and Zod v4 input and output schemas. Bound file reads and return typed content or a recoverable tool error.
+- **Check** - List tools and read an allowlisted component. Expect structured source and its digest. Unknown, missing and invalid entries must fail without closing the server.
+
+### T21.2 - Implement stdio and local Streamable HTTP
+
+- **Files and dependencies** - T21.1. `agent/mcp.ts`, `agent/mcp-main.ts`, `agent/mcp.test.ts`, npm scripts.
+- **Work** - Use the modern SDK factories. Bind HTTP to loopback, validate Host and Origin, and keep application diagnostics on stderr.
+- **Check** - Use subprocess and HTTP client tests. Parse stdout as JSON-RPC, expect 403 for mismatched Origin, and verify modern protocol tool calls recover after expected errors.
+
+### T22.1 - Collect local browser and runtime evidence
+
+- **Files and dependencies** - T21.2. `agent/browser-qa.ts`, the CLI, Playwright configuration.
+- **Work** - Launch isolated Playwright and Chrome DevTools MCP children. Take the accessibility snapshot at desktop and narrow widths and collect console, network, and trace details. Expose only fixed local QA operations to the model.
+- **Check** - Against local Vite sample mode, expect the Evidence feed and action controls in the accessibility snapshot. Report trace and request observations separately. Leave INP unmeasured when no qualifying evidence is reported.
+
+### T22.2 - Bound Gemini and require approval for repairs
+
+- **Files and dependencies** - T21.1, T22.1. `agent/qa-agent.ts`, `agent/repair.ts`, the CLI and tests.
+- **Work** - Use ToolLoopAgent with a 20-step stop condition, scoped read tools, and a single reviewed replacement tool. Display a concrete diff before a human can approve it. Reject stale input and ambiguous changes. Offer a native Gemini read-only HTTP inspection mode.
+- **Check** - Drive the agent with a fixture model. Expect repeat tool calls to stop by step 20, denial to leave files unchanged, and approval to affect only the reviewed source.
+
+### T23.1 - Verify, audit and publish EX-2
+
+- **Files and dependencies** - T21.2, T22.2. `README.md`, `AI_FAILURE_AUDIT.md`, npm scripts and branch refs.
+- **Work** - Document the two protocol transports, local QA, approval and credential requirements. Record real draft failures and their correction commits. Push EX-2 after local gates and capture CLI or test evidence.
+- **Check** - Expect a clean branch matching GitHub and distinct planning, MCP, QA and audit commits. Report observed CI and whether a credentialed model call was possible.

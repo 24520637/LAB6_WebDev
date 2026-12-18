@@ -297,3 +297,45 @@
 > **Implementation** - Keep Sprint 2 planning first, then `feat(media)`, then `feat(api)`, then the audit. Add genuinely observed AI draft defects with exact excerpts, prompt references, detection, correction, retest and feature hashes. Push EX-1 after checking tracked paths.
 >
 > **Verification** - Expect a clean tree, matching local and remote EX-1 commits and an audit-only final commit. Check the GitHub Actions result for that revision.
+
+## EX-2 Exercises 2.1 and 2.2 prompts
+
+### T21.1 - Register typed component inspection
+
+> **Prerequisites and files** - Existing React source. Add `agent/components.ts`, `agent/mcp.ts` and `agent/mcp.test.ts`.
+>
+> **Implementation** - Register explicit Zod v4 input and output schemas using the split MCP server SDK. List known UI components and read one by its registered path with a SHA-256 digest. Bound reads, guard the workspace boundary, and map expected read and validation failures to recoverable MCP tool results.
+>
+> **Verification** - List tools and exercise successful, unknown, missing and invalid requests. Expect a structured success result and an isError response for each expected tool failure.
+
+### T21.2 - Serve stdio and local Streamable HTTP
+
+> **Prerequisites and files** - T21.1. Add `agent/mcp-main.ts`, extend MCP tests and configure npm scripts.
+>
+> **Implementation** - Use the modern MCP v2 factory transports. Serve HTTP only on 127.0.0.1, check Host and Origin, and reject a mismatched Origin with 403. Route all diagnostics to stderr when serving stdio.
+>
+> **Verification** - Use the modern 2026-07-28 client and capture real subprocess stdout. Expect valid JSON-RPC frames, usable discovery, 403 on an Origin mismatch, and a successful read after a recoverable tool error.
+
+### T22.1 - Collect Playwright and DevTools QA evidence
+
+> **Prerequisites and files** - T21.2. Add `agent/browser-qa.ts` and connect it to the QA CLI.
+>
+> **Implementation** - Launch the installed Playwright and Chrome DevTools MCP servers with isolated browser state. Restrict QA to a fixed loopback sample page. Retrieve desktop and mobile accessibility snapshots. Collect console issues, request records and a performance trace. Label any LCP and INP results according to what the tools actually measured.
+>
+> **Verification** - Run the local sample and the evidence workflow. Expect source UI landmarks and named controls in the two snapshots and bounded console, network and trace output. Avoid inferring WCAG compliance from the snapshots alone.
+
+### T22.2 - Build the bounded approval-aware Gemini loop
+
+> **Prerequisites and files** - T21.1 and T22.1. Add `agent/qa-agent.ts`, `agent/repair.ts`, CLI entry points and focused tests.
+>
+> **Implementation** - Use the Gemini provider in ToolLoopAgent with isStepCount(20). Give the model MCP-backed read operations and a single repair tool. Render the exact patch and require explicit developer approval in the terminal before writing. Reject unknown paths, stale digests and ambiguous replacement text. Provide an optional native Google GenAI mode for a read-only Streamable HTTP MCP connection.
+>
+> **Verification** - Use a deterministic test model for the loop ceiling and approval tests. Expect denied, stale and invalid proposals to produce zero writes, and an approved proposal to update exactly the reviewed component.
+
+### T23.1 - Audit, demonstrate and publish
+
+> **Prerequisites and files** - T21.2 and T22.2. Update `README.md` and add the final `AI_FAILURE_AUDIT.md` entries.
+>
+> **Implementation** - Document local MCP commands, QA inputs, Gemini settings, patch review, and the limits of the recorded evidence. Record only reproduced draft failures with prompts, excerpts, detection, cause, correction, retest and correction hashes. Keep the planning, MCP, QA agent and audit commits separate on EX-2.
+>
+> **Verification** - Run local compile, lint, unit, application build and browser gates. Capture the real QA evidence and final CI status, and compare local and remote EX-2 heads.
