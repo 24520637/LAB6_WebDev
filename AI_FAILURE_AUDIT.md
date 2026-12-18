@@ -77,3 +77,47 @@ These three defects were reproduced on December 18, 2026 while implementing the 
 - **Root cause** - The parser reported a generic malformed-request error. The handler mapped Multer's typed limit errors, leaving ordinary parser errors to the generic internal error response.
 - **Correction** - Classify parser-boundary errors in the avatar adapter as sanitized 400 responses while preserving explicit Multer limit errors for 413 or 400 handling.
 - **Retest** - The HTTP fixture now receives 400 without a storage call. The oversized file still receives 413 and a signature mismatch still receives 415. Correction commit `a128cbc`.
+
+## EX-2 - Exercises 2.1 and 2.2 draft failures
+
+These defects were reproduced on December 18, 2026 during the MCP and agentic QA exercises.
+
+### 1. The discovery test assumed the wrong response field
+
+- **Prompt reference** - T21.2 in [AI_PROMPTS.md](AI_PROMPTS.md) requests a real modern-protocol discovery test.
+- **AI-generated code** - `expect(client.getDiscoverResult()?.protocolVersions).toContain(protocolRevision);`
+- **Detection** - The pinned client negotiated the modern era, but Vitest failed because `protocolVersions` was undefined on the discovery result.
+- **Root cause** - The draft asserted an assumed field on the response instead of relying on pinned revision negotiation and the client API.
+- **Correction and retest** - Pin the 2026-07-28 revision, assert the modern era and discovery result, and perform real tool listing and reading through that connection. The stdio protocol test passed. Correction commit `a8124d0`.
+
+### 2. The MCP client adapter used unsupported SDK surface
+
+- **Prompt reference** - T21.2 and T22.2 require actual SDK transports and a local native Gemini path.
+- **AI-generated code** - `new StreamableHTTPClientTransport(url, { redirectPolicy: 'error' })` and `transport.stderr?.resume();`
+- **Detection** - TypeScript rejected the redirect policy literal and reported that the exposed stderr type lacks `resume()`.
+- **Root cause** - The draft confused the SDK redirect-policy enum with Fetch redirect behavior and assumed the exposed stream was typed as a Node Readable.
+- **Correction and retest** - Use the SDK same-origin policy with Fetch redirect set to error and drain stderr via a data listener. The production build, TypeScript and modern HTTP integration passed. Correction commit `a8124d0`.
+
+### 3. DevTools actions omitted their required page ID
+
+- **Prompt reference** - T22.1 requires console, request, and trace evidence from the installed Chrome DevTools MCP server.
+- **AI-generated code** - `toolText(client, 'navigate_page', { url: pageUrl, type: 'url' });`
+- **Detection** - The first real browser run rejected the call because `pageId` was required and undefined.
+- **Root cause** - The installed server uses explicit page routing instead of an implicit selected tab.
+- **Correction and retest** - Open the fixed local target with `new_page`, parse the ID returned for that target, and attach it to the page-scoped calls. The observation run collected console, network and both traces. Correction commit `9760fc7`.
+
+### 4. A Vite dev connection polluted the console baseline
+
+- **Prompt reference** - T22.1 asks for actual runtime console evidence from the local sample.
+- **AI-generated code** - `createServer({ server: { host: url.hostname, port: Number(url.port), strictPort: true } })`
+- **Detection** - The isolated DevTools browser reported a failed Vite HMR WebSocket and a follow-up development-server error.
+- **Root cause** - The initial QA target was the dev server. Its HMR traffic depended on a WebSocket outside the restricted browser request pattern.
+- **Correction and retest** - Build a static sample with service settings cleared and serve it through preview. The captured sample run recorded no console warnings or errors. Correction commit `9760fc7`.
+
+### 5. The generated QA bundle was linted as source
+
+- **Prompt reference** - T23.1 requires the source lint gate to pass after the evidence workflow.
+- **AI-generated code** - `outDir: '.qa-sample'` was added to the build script while the ESLint ignore list still contained only `dist`, `playwright-report`, `test-results` and `coverage`.
+- **Detection** - Running lint with the sample present reported 1,517 errors in the generated minified JavaScript.
+- **Root cause** - Git ignored the new output directory, but ESLint had its own list of generated directories.
+- **Correction and retest** - Add `.qa-sample` to ESLint's ignores and leave real source checks enabled. Lint passed with the sample build still present, followed by 38 passing Vitest tests. Correction commit `9760fc7`.
