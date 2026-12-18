@@ -1,5 +1,6 @@
 import { afterEach, expect, it, vi } from 'vitest';
 import { requestJson, submitEvidence, uploadToProvider, validateFile } from './api';
+import type { UploadGrant } from '../shared/media';
 
 afterEach(() => {
   vi.unstubAllGlobals();
@@ -47,51 +48,104 @@ it('rejects unsupported, empty, and oversized files before signing', async () =>
   expect(() => validateFile(new File(['x'], 'e.webp', { type: 'image/webp' }))).not.toThrow();
 });
 
-it('uses the generated multipart boundary and includes the original file', async () => {
-  const fetchMock = vi.fn(async (url: string, init: RequestInit) => {
-    const request = new Request(url, init);
-    expect(request.headers.get('content-type')).toMatch(/^multipart\/form-data; boundary=/);
-    const body = await request.formData();
-    expect(body.get('file')).toMatchObject({ name: 'e.png', type: 'image/png' });
-    expect(body.get('signature')).toBe('signed');
-    return Response.json({ public_id: 'evidence/a' });
+const grant = {
+  uploadUrl: 'https://fixture.r2.cloudflarestorage.com/staging/a?X-Amz-Signature=fixture',
+  headers: { 'Content-Type': 'image/png', 'If-None-Match': '*' },
+  ticket: 'fixture-ticket',
+  mediaUrl: 'https://cdn.example.test/posts/a',
+} satisfies UploadGrant;
+
+function mockUpload(onSend: (file: File, xhr: TestXHR) => void) {
+  class XHR extends TestXHR {
+    send(file: File) { onSend(file, this); }
+  }
+  vi.stubGlobal('XMLHttpRequest', XHR);
+}
+
+class TestXHR extends EventTarget {
+  readonly upload = new EventTarget();
+  readonly open = vi.fn();
+  readonly setRequestHeader = vi.fn();
+  status = 200;
+  abort() { this.dispatchEvent(new Event('abort')); this.dispatchEvent(new Event('loadend')); }
+}
+
+it('reports upload progress and accepts a bodyless successful PUT', async () => {
+  const file = new File(['x'], 'e.png', { type: 'image/png' });
+  mockUpload((body, xhr) => {
+    expect(body).toBe(file);
+    expect(xhr.open).toHaveBeenCalledWith('PUT', grant.uploadUrl);
+    expect(xhr.setRequestHeader.mock.calls).toEqual(Object.entries(grant.headers));
+    xhr.upload.dispatchEvent(Object.assign(new Event('progress'), { lengthComputable: true, loaded: 1, total: 2 }));
+    xhr.status = 204;
+    xhr.dispatchEvent(new Event('load'));
+    xhr.dispatchEvent(new Event('loadend'));
   });
-  vi.stubGlobal('fetch', fetchMock);
-  await expect(uploadToProvider('https://api.cloudinary.com/v1_1/demo/image/upload',
-    { public_id: 'evidence/a', timestamp: '100', api_key: 'public-id', signature: 'signed' },
-    new File(['x'], 'e.png', { type: 'image/png' }), new AbortController().signal)).resolves.toEqual({ public_id: 'evidence/a' });
-  expect(fetchMock).toHaveBeenCalledOnce();
+  const onProgress = vi.fn();
+  await expect(uploadToProvider(grant, file, new AbortController().signal, onProgress)).resolves.toBeUndefined();
+  expect(onProgress).toHaveBeenCalledWith(50);
+});
+
+it('aborts the active provider transfer', async () => {
+  mockUpload(() => {});
+  const controller = new AbortController();
+  const pending = uploadToProvider(grant, new File(['x'], 'e.png'), controller.signal, vi.fn());
+  controller.abort();
+  await expect(pending).rejects.toMatchObject({ name: 'AbortError' });
 });
 
 it('signs, uploads directly, and finalizes a single authenticated post', async () => {
   const api = 'https://evidence.example.test';
-  const provider = 'https://api.cloudinary.com/v1_1/demo/image/upload';
-  const fields = { public_id: 'evidence/a', timestamp: '100', signature: 'signed', api_key: 'public-id' };
   const post = { _id: 'a', author: 'Viewer', caption: 'Evidence', verified: false,
     createdAt: '2026-12-18T08:00:00Z' };
-  const urls: string[] = [];
+  const operations: string[] = [];
   vi.stubEnv('VITE_API_BASE_URL', api);
   vi.resetModules();
   const { submitEvidence: submitWithApi } = await import('./api');
+  mockUpload((file, xhr) => {
+    operations.push('PUT');
+    expect(file.name).toBe('e.png');
+    expect(xhr.setRequestHeader.mock.calls).toEqual(Object.entries(grant.headers));
+    xhr.dispatchEvent(new Event('load'));
+    xhr.dispatchEvent(new Event('loadend'));
+  });
   vi.stubGlobal('fetch', vi.fn(async (url: string, init: RequestInit) => {
-    urls.push(url);
+    operations.push(url);
     const request = new Request(url, init);
-    if (url === provider) {
-      expect(request.headers.has('Authorization')).toBe(false);
-      expect((await request.formData()).get('public_id')).toBe(fields.public_id);
-      return Response.json({ public_id: fields.public_id });
-    }
     expect(request.headers.get('Authorization')).toBe('Bearer fixture-token');
-    if (url === api + '/uploads/sign') {
+    if (url === api + '/api/v2/media/sign') {
       expect(await request.json()).toEqual({ mime: 'image/png', bytes: 1 });
-      return Response.json({ uploadUrl: provider, fields });
+      return Response.json(grant);
     }
-    expect(url).toBe(api + '/posts');
-    expect(await request.json()).toEqual({ caption: 'Evidence', publicId: fields.public_id });
+    expect(url).toBe(api + '/api/v2/posts');
+    expect(await request.json()).toEqual({ caption: 'Evidence', mediaUrl: grant.mediaUrl, ticket: grant.ticket });
     return Response.json(post);
   }));
   const file = new File(['x'], 'e.png', { type: 'image/png' });
   await expect(submitWithApi(file, 'Evidence', async () => 'fixture-token', new AbortController().signal))
     .resolves.toEqual(post);
-  expect(urls).toEqual([api + '/uploads/sign', provider, api + '/posts']);
+  expect(operations).toEqual([api + '/api/v2/media/sign', 'PUT', api + '/api/v2/posts']);
+});
+
+it('rejects an invalid caption before getting a token or uploading', async () => {
+  const getToken = vi.fn();
+  const file = new File(['x'], 'e.png', { type: 'image/png' });
+  await expect(submitEvidence(file, '   ', getToken, new AbortController().signal)).rejects.toThrow();
+  expect(getToken).not.toHaveBeenCalled();
+});
+
+it('does not finalize when storage rejects the PUT', async () => {
+  vi.stubEnv('VITE_API_BASE_URL', 'https://evidence.example.test');
+  vi.resetModules();
+  const { submitEvidence: submitWithApi } = await import('./api');
+  const fetchMock = vi.fn(async () => Response.json(grant));
+  vi.stubGlobal('fetch', fetchMock);
+  mockUpload((_file, xhr) => {
+    xhr.status = 403;
+    xhr.dispatchEvent(new Event('load'));
+    xhr.dispatchEvent(new Event('loadend'));
+  });
+  await expect(submitWithApi(new File(['x'], 'e.png', { type: 'image/png' }), 'Evidence', async () => 'token',
+    new AbortController().signal)).rejects.toThrow('Storage rejected');
+  expect(fetchMock).toHaveBeenCalledOnce();
 });

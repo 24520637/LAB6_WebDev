@@ -1,15 +1,16 @@
-import { z } from 'zod';
 import { postSchema, snapshotSchema } from './feed';
+import { captionSchema, finalizationSchema, imageTypeSchema, maxImageBytes, uploadGrantSchema, type UploadGrant } from '../shared/media';
 
 const apiBase = import.meta.env.VITE_API_BASE_URL?.replace(/\/$/, '') ?? '';
 export const hasApi = Boolean(apiBase);
-export const allowedMimeTypes = ['image/jpeg', 'image/png', 'image/webp'];
 
 export function validateFile(file: File) {
-  if (file.size === 0 || file.size > 5 * 1024 * 1024) {
+  if (file.size === 0 || file.size > maxImageBytes) {
     throw new Error('Choose an image between 1 byte and 5 MiB.');
   }
-  if (!allowedMimeTypes.includes(file.type)) throw new Error('Choose a JPEG, PNG, or WebP image.');
+  const type = imageTypeSchema.safeParse(file.type);
+  if (!type.success) throw new Error('Choose a JPEG, PNG, or WebP image.');
+  return type.data;
 }
 
 export async function requestJson(url: string, init: RequestInit = {}, timeout = 15_000): Promise<unknown> {
@@ -29,43 +30,63 @@ export async function requestJson(url: string, init: RequestInit = {}, timeout =
 }
 
 export async function loadFeed(signal: AbortSignal) {
-  return snapshotSchema.parse(await requestJson(apiBase + '/posts', { signal }));
+  return snapshotSchema.parse(await requestJson(apiBase + '/api/v2/posts', { signal }));
 }
 
 async function mutate(path: string, token: string, body: unknown, signal: AbortSignal, method = 'POST') {
   if (!hasApi) throw new Error('The evidence service is unavailable.');
-  return requestJson(apiBase + path, {
+  return requestJson(apiBase + '/api/v2' + path, {
     method, signal, body: JSON.stringify(body),
     headers: { Authorization: 'Bearer ' + token, 'Content-Type': 'application/json' },
   });
 }
 
-const ticketSchema = z.object({
-  uploadUrl: z.url().refine((value) => /^https:\/\/api\.cloudinary\.com\/v1_1\/[\w-]+\/image\/upload$/.test(value)),
-  fields: z.object({
-    api_key: z.string().min(1),
-    timestamp: z.string().regex(/^\d+$/),
-    signature: z.string().min(1),
-    public_id: z.string().min(1),
-  }),
-});
-
-export async function uploadToProvider(uploadUrl: string, fields: z.infer<typeof ticketSchema>['fields'],
-  file: File, signal: AbortSignal) {
-  const body = new FormData();
-  for (const [key, value] of Object.entries(fields)) body.set(key, value);
-  body.set('file', file);
-  return requestJson(uploadUrl, { method: 'POST', body, signal });
+export function uploadToProvider(grant: UploadGrant, file: File, signal: AbortSignal,
+  onProgress: (percent: number) => void): Promise<void> {
+  return new Promise((resolve, reject) => {
+    signal.throwIfAborted();
+    const xhr = new XMLHttpRequest();
+    xhr.open('PUT', grant.uploadUrl);
+    xhr.timeout = 90_000;
+    for (const [name, value] of Object.entries(grant.headers)) xhr.setRequestHeader(name, value);
+    const abort = () => xhr.abort();
+    xhr.addEventListener('loadend', () => signal.removeEventListener('abort', abort), { once: true });
+    xhr.upload.addEventListener('progress', ({ lengthComputable, loaded, total }) => {
+      if (lengthComputable && total > 0) onProgress(Math.min(100, Math.round(loaded * 100 / total)));
+    });
+    xhr.addEventListener('load', () => {
+      if (xhr.status >= 200 && xhr.status < 300) resolve();
+      else reject(new Error('Storage rejected the image. Try again.'));
+    });
+    xhr.addEventListener('error', () => reject(new Error('Could not reach image storage. Try again.')));
+    xhr.addEventListener('timeout', () => reject(new Error('The upload timed out. Try again.')));
+    xhr.addEventListener('abort', () => reject(signal.reason ?? new DOMException('Upload canceled', 'AbortError')));
+    signal.addEventListener('abort', abort, { once: true });
+    try {
+      xhr.send(file);
+    } catch (error) {
+      signal.removeEventListener('abort', abort);
+      reject(error);
+    }
+  });
 }
 
-export async function submitEvidence(file: File, caption: string, getToken: () => Promise<string>, signal: AbortSignal) {
-  validateFile(file);
+export async function submitEvidence(file: File, caption: string, getToken: () => Promise<string>, signal: AbortSignal,
+  onProgress: (percent: number | null) => void = () => {}) {
+  const mime = validateFile(file);
+  const text = captionSchema.safeParse(caption);
+  if (!text.success) throw new Error('Enter a description up to 500 characters.');
+  signal.throwIfAborted();
   const token = await getToken();
   signal.throwIfAborted();
-  const ticket = ticketSchema.parse(await mutate('/uploads/sign', token, { mime: file.type, bytes: file.size }, signal));
-  const asset = z.object({ public_id: z.literal(ticket.fields.public_id) }).parse(
-    await uploadToProvider(ticket.uploadUrl, ticket.fields, file, signal));
-  return postSchema.parse(await mutate('/posts', token, { caption, publicId: asset.public_id }, signal));
+  const grant = uploadGrantSchema.parse(await mutate('/media/sign', token, { mime, bytes: file.size }, signal));
+  if (grant.headers['Content-Type'] !== mime) throw new Error('Storage returned an invalid upload ticket.');
+  onProgress(0);
+  await uploadToProvider(grant, file, signal, onProgress);
+  signal.throwIfAborted();
+  onProgress(null);
+  const metadata = finalizationSchema.parse({ caption: text.data, ticket: grant.ticket, mediaUrl: grant.mediaUrl });
+  return postSchema.parse(await mutate('/posts', token, metadata, signal));
 }
 
 export async function setVerification(post: string, verified: boolean, token: string, signal: AbortSignal) {

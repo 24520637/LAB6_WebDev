@@ -55,3 +55,9 @@ dialog::backdrop { background: #190b29b0; }
 [role="status"]:empty { margin: 0; }
 [role="alert"] { color: #8b2346; }
 @media (max-width: 47rem) { .feed-grid { grid-template-columns: minmax(0, 1fr); } }
+
+.upload-progress { display: flex; align-items: center; gap: .65rem; }
+.upload-progress progress { flex: 1; width: 100%; min-width: 0; height: 1.1rem; accent-color: var(--violet); }
+@media (prefers-reduced-motion: no-preference) {
+  .upload-progress progress::-webkit-progress-value { transition: width 150ms ease-out; }
+}

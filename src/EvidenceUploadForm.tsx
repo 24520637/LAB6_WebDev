@@ -1,13 +1,15 @@
 import { useEffect, useId, useRef, useState, type FormEvent } from 'react';
 import type { User } from 'firebase/auth';
-import { allowedMimeTypes, hasApi, submitEvidence } from './api';
+import { hasApi, submitEvidence } from './api';
 import type { PostProps } from './feed';
+import { ImageUpload } from './ImageUpload';
 
 export function EvidenceUploadForm({ user, onPost }: { user: User | null; onPost: (post: PostProps) => void }) {
   const id = useId();
   const request = useRef<AbortController | null>(null);
   const [status, setStatus] = useState('');
   const [busy, setBusy] = useState(false);
+  const [progress, setProgress] = useState<number | null>(null);
   const enabled = Boolean(user && hasApi);
 
   useEffect(() => () => request.current?.abort(), [user]);
@@ -26,9 +28,13 @@ export function EvidenceUploadForm({ user, onPost }: { user: User | null; onPost
     const controller = new AbortController();
     request.current = controller;
     setBusy(true);
-    setStatus('Uploading evidence...');
+    setStatus('Preparing upload...');
     try {
-      const post = await submitEvidence(file, caption, () => user.getIdToken(), controller.signal);
+      const post = await submitEvidence(file, caption, () => user.getIdToken(), controller.signal, (percent) => {
+        setProgress(percent);
+        if (percent === 0) setStatus('Uploading evidence...');
+        if (percent === null) setStatus('Publishing evidence...');
+      });
       if (controller.signal.aborted) return;
       onPost(post);
       form.reset();
@@ -39,6 +45,7 @@ export function EvidenceUploadForm({ user, onPost }: { user: User | null; onPost
     } finally {
       request.current = null;
       setBusy(false);
+      setProgress(null);
     }
   }
 
@@ -50,10 +57,7 @@ export function EvidenceUploadForm({ user, onPost }: { user: User | null; onPost
       <fieldset disabled={!enabled || busy}>
         <label htmlFor={id + '-caption'}>Description</label>
         <textarea id={id + '-caption'} name="caption" maxLength={500} rows={3} required />
-        <label htmlFor={id + '-file'}>Evidence image</label>
-        <input id={id + '-file'} name="image" type="file" accept={allowedMimeTypes.join(',')}
-          aria-describedby={id + '-file-hint'} required />
-        <small id={id + '-file-hint'}>JPEG, PNG, or WebP. Up to 5 MiB.</small>
+        <ImageUpload busy={busy} progress={progress} />
         <button type="submit" className="primary">Publish evidence</button>
       </fieldset>
       {busy && <button type="button" onClick={() => request.current?.abort()}>Cancel upload</button>}
