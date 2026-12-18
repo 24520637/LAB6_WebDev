@@ -25,6 +25,14 @@ UIT - VNUHCM / S3T. This handbook consolidates the supplied Part 1 and Part 2 ru
 - Prefer signed direct uploads to Cloudflare R2 or AWS S3, using a short-lived presigned PUT URL (for example 120 to 300 seconds) bound to ContentType. Cloudinary signed uploads are allowed with a maximum signature lifetime of 3600 seconds. Keep heavy media bytes off the Node API. Verify the actual asset and ownership before publication.
 - When using Multer, require at least 2.3.0 under the supplied course policy for GHSA-qvfw-j98x-7q72. Enforce size limits and inspect magic bytes at the trusted boundary.
 
+## Sprint 2 requirements for EX-1
+
+- Use `POST /api/v2/media/sign` with Firebase Bearer authentication and strict JSON metadata validation. Return 401 for missing or invalid tokens and 400 for invalid MIME types or declared sizes above 5 MiB.
+- Bind the presigned PUT to the image content type and enforce a lifetime no longer than 300 seconds. Keep storage credentials and ticket signing secrets in server-only environment variables.
+- Show real transfer progress in the React `ImageUpload` component. Stream the image directly to storage. Finalize through authenticated `POST /api/v2/posts` with caption and verified CDN URL metadata.
+- Persist `authorUid`, `mediaUrl`, and `caption` via a strict Mongoose 8 schema. Enable timestamps and a newest-first compound index with an ID tie-breaker.
+- Use Multer 2.5 or later on EX-1 for the bounded avatar exception. Inspect file signatures and keep the evidence path on presigned storage.
+
 ## MCP and agent loops
 
 - For MCP v2 under the course specification dated 2026-07-28, use @modelcontextprotocol/server and zod/v4. Call server.registerTool() with inputSchema and outputSchema. Return structuredContent for typed results and { isError: true, content: [...] } for recoverable tool errors.

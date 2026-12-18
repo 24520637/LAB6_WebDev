@@ -184,3 +184,49 @@ The critical path starts with T01 and T02, then follows auth session ownership, 
 - Native multipart, MIME and size checks, Bearer signing and finalization, and error paths - T05.1, T05.2, T05.3.
 - Unit tests, accessibility, clean browser console, screenshots, architecture, and CI - T06.1, T06.2, T06.3.
 - Rules, prompts, secret isolation, audit, atomic commits, and published branch - T02.1, T02.3, T06.4, T07.1, T07.2.
+
+# EX-1 - Sprint 2 work breakdown
+
+The 75 to 120 minute sprint extends EX-0. Use private Cloudflare R2 staging and a separate CDN-backed publication bucket. The provided Exercise 1.1, Exercise 1.2 and Sprint 2 images define the available requirements. The complete reference slides 24 and 25 are unavailable.
+
+### T11.1 - Define the v2 upload exchange
+
+- **Dependencies and files** - EX-0 baseline. `shared/media.ts`, `src/api.ts`, `src/api.test.ts`.
+- **Work** - Validate image metadata and the signed PUT ticket. Use Bearer JSON to sign and finalize, raw bytes for the R2 PUT, and the returned typed post to update the feed.
+- **Check** - Run `npm test`. A mock records sign, upload and finalize in order. Expect the provider to receive only the file and signed headers, a failed PUT to skip finalization, and the API to receive only authenticated JSON.
+
+### T11.2 - Show and cancel actual transfer progress
+
+- **Dependencies and files** - T11.1. `src/ImageUpload.tsx`, `src/EvidenceUploadForm.tsx`, `src/styles.css`, `tests/exercises.spec.ts`.
+- **Work** - Use native XHR upload events and an accessible progress bar. Preserve EX-0 cancellation, validation and post-delta behavior.
+- **Check** - Run unit and Playwright tests. Expect a real running percentage during transfer, a typed post after finalization, and no success after failure or cancellation.
+
+### T12.1 - Implement the secure signing and object publication boundary
+
+- **Dependencies and files** - T11.1. `server/storage.ts`, `server/tickets.ts`, `server/errors.ts`, `server/storage.test.ts`.
+- **Work** - Sign an immutable staging PUT for 120 seconds with exact MIME and byte count. Bind a short-lived finalization ticket to the Firebase UID. Check stored metadata and image signatures with a ranged read, then copy the matching object to the CDN bucket.
+- **Check** - Run `npm test`. Inspect the presigned URL lifetime and signed headers. Expect tampered, expired or foreign tickets and metadata or content mismatches to fail before publication.
+
+### T12.2 - Implement Firebase-protected Express and MongoDB routes
+
+- **Dependencies and files** - T11.1, T12.1. `server/app.ts`, `server/index.ts`, `server/posts.ts`, `server/app.test.ts`, `.env.example`.
+- **Work** - Add the v2 routes, Firebase Admin verification, strict Mongoose persistence, chronological reads, and centralized async error mapping. Trust only provider-verified media and authenticated identity.
+- **Check** - Run `npm test`. Expect invalid auth to return 401, invalid signing metadata to return 400, an unauthorized moderator update to return 403, and valid finalization to return a typed post. Retry the same ticket and expect one saved record.
+
+### T12.3 - Bound the avatar multipart exception
+
+- **Dependencies and files** - T12.2. `server/app.ts`, `server/storage.ts`, `server/app.test.ts`, `package.json`, `package-lock.json`.
+- **Work** - Use patched Multer 2.5 with memory limits for a single small avatar behind auth. Check magic bytes before storing. Keep the main evidence upload on the signed PUT path.
+- **Check** - Run `npm test`. Expect a supported image to reach storage, an oversized avatar to return 413, and a mismatched signature to return 415.
+
+### T13.1 - Verify builds and collect evidence
+
+- **Dependencies and files** - T11.2, T12.3. `README.md`, `package.json`, `tsconfig.json`, `vite.config.ts`, `.github/workflows/ci.yml`, browser and server tests.
+- **Work** - Document browser and server environment, private staging lifecycle, CDN CORS setup and live verification limits. Run type, lint, build, unit and browser gates. Capture the visible upload flow and test report.
+- **Check** - Require green gates and scan built assets with sentinel server secret values present during the build. Expect no sentinel in browser assets. Distinguish mocked integrations from a live deployment.
+
+### T13.2 - Audit and publish EX-1
+
+- **Dependencies and files** - T13.1. `AI_FAILURE_AUDIT.md`, local and remote EX-1 refs.
+- **Work** - Put planning before `feat(media)` and `feat(api)`. Record reproduced defects and exact correction hashes in the audit-only final commit. Push EX-1 and compare local and remote revisions.
+- **Check** - Expect distinct feature commits, accurate audit references and matching branch heads. Report the actual CI result.

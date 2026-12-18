@@ -239,3 +239,61 @@
 > **Implementation** - Commit the audit by itself after the two feature commits. Push `EX-0` to `24520637/LAB6_WebDev`, then check the remote ref and latest workflow. Report live integration limits separately from the CI result.
 >
 > **Verification and expected result** - Run `git rev-parse HEAD`, `git ls-remote origin refs/heads/EX-0`, and `git status -sb`. Expected result: the commit IDs match, the checkout is clean, and the reported CI status matches the selected GitHub run.
+
+## EX-1 subtask execution prompts
+
+### T11.1 - Direct upload client contract
+
+> **Prerequisites and files** - EX-0 baseline. Edit `shared/media.ts`, `src/api.ts` and `src/api.test.ts`.
+>
+> **Implementation** - Share a strict Zod schema for JPEG, PNG or WebP from 1 byte to 5 MiB. Send only file metadata to authenticated `POST /api/v2/media/sign`. Validate the HTTPS PUT URL, exact signed content type, create-only header, finalization ticket and CDN URL. PUT the original File directly with native XHR and accept a successful empty response. Then send only caption, ticket and CDN URL to authenticated `POST /api/v2/posts`. Parse the returned post.
+>
+> **Verification** - Mock the two API requests and provider transport. Verify the exact order, bytes and header scopes. Expect failed or canceled PUT to prevent finalization, and invalid metadata to prevent a signing request.
+
+### T11.2 - Progress and cancellation UI
+
+> **Prerequisites and files** - T11.1. Edit `src/ImageUpload.tsx`, `src/EvidenceUploadForm.tsx`, `src/styles.css` and `tests/exercises.spec.ts`.
+>
+> **Implementation** - Render the existing accessible file control and progress UI in ImageUpload. Reflect measured upload progress, use indeterminate states for signing and finalization, and apply reduced-motion preferences. Retain cancellation and a single active upload.
+>
+> **Verification** - Intercept the storage request in a browser test. Observe progress before publication, a saved post on success, and no success UI on abort. Use fixture credentials and label mocked evidence accurately.
+
+### T12.1 - Storage and ownership verification
+
+> **Prerequisites and files** - T11.1. Edit `server/storage.ts`, `server/tickets.ts`, `server/errors.ts` and `server/storage.test.ts`.
+>
+> **Implementation** - Sign R2 PutObject with explicit MIME, byte count, create-only semantics and 120-second expiration. Sign a server-only HMAC finalization ticket with UID, random ID, declared metadata and expiry. On finalization read verified object metadata and a bounded image prefix from private staging. Copy the same object to a distinct CDN bucket with source preconditions.
+>
+> **Verification** - Inspect actual SigV4 fields using fixture credentials. Expect required signed headers and the configured expiration. Test foreign and expired tickets, size or MIME mismatch, and invalid image signatures using local fixtures.
+
+### T12.2 - Express API and persistence
+
+> **Prerequisites and files** - T11.1 and T12.1. Edit `server/app.ts`, `server/index.ts`, `server/posts.ts`, `server/app.test.ts` and `.env.example`.
+>
+> **Implementation** - Use Express 5 async routes and Firebase Admin Bearer verification. Validate JSON inputs before cloud calls. Persist authorUid, caption and verified CDN URL in a strict Mongoose 8 model with timestamps, a chronological compound index and idempotent upload ID. Return the existing client Post shape and require a moderator claim for verification changes.
+>
+> **Verification** - Run the HTTP integration suite with injected adapters. Expect 401 for invalid auth, 400 for bad signing metadata, 403 for forbidden verification, and one saved post across a repeated finalization.
+
+### T12.3 - Bounded avatar support
+
+> **Prerequisites and files** - T12.2. Edit `server/app.ts`, `server/storage.ts`, `server/app.test.ts`, `package.json` and `package-lock.json`.
+>
+> **Implementation** - Keep Multer at 2.5 or later. Mount one authenticated avatar-only multipart endpoint with memory limits on files, fields and concurrent processing. Validate MIME and image signature before storing the small buffer. Keep the evidence endpoint on direct PUT.
+>
+> **Verification** - Submit ordinary valid, oversized and media type mismatch fixtures. Expect success for valid content, 413 for size and 415 for mismatch, with no storage call on invalid inputs.
+
+### T13.1 - Verify and document the sprint
+
+> **Prerequisites and files** - T11.2 and T12.3. Edit `README.md`, project tooling and the test suite where needed.
+>
+> **Implementation** - Document local startup, browser and server credentials, API and bucket CORS, private staging expiration, CDN prefix and live verification requirements. Run lint, TypeScript, Vitest, build and Playwright. Scan the production bundle for test secret sentinels and capture the mock upload and test report.
+>
+> **Verification** - Expect all required checks to pass and no secret sentinels in browser assets. Label fixture evidence and verify any live claim independently.
+
+### T13.2 - Audit and push
+
+> **Prerequisites and files** - T13.1. Edit only `AI_FAILURE_AUDIT.md` in the final commit.
+>
+> **Implementation** - Keep Sprint 2 planning first, then `feat(media)`, then `feat(api)`, then the audit. Add genuinely observed AI draft defects with exact excerpts, prompt references, detection, correction, retest and feature hashes. Push EX-1 after checking tracked paths.
+>
+> **Verification** - Expect a clean tree, matching local and remote EX-1 commits and an audit-only final commit. Check the GitHub Actions result for that revision.
