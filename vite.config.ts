@@ -3,5 +3,5 @@ import { defineConfig } from 'vitest/config';
 
 export default defineConfig({
   plugins: [react()],
-  test: { include: ['src/**/*.test.{ts,tsx}', 'server/**/*.test.ts'] },
+  test: { include: ['src/**/*.test.{ts,tsx}', 'server/**/*.test.ts', 'agent/**/*.test.ts'] },
 });

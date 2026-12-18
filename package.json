@@ -10,7 +10,9 @@
     "lint": "eslint .",
     "test": "vitest run",
     "test:e2e": "playwright test",
-    "dev:api": "tsx --env-file-if-exists=.env.local server/index.ts"
+    "dev:api": "tsx --env-file-if-exists=.env.local server/index.ts",
+    "mcp:stdio": "tsx agent/mcp-main.ts stdio",
+    "mcp:http": "tsx --env-file-if-exists=.env.local agent/mcp-main.ts http"
   },
   "repository": {
     "type": "git",
@@ -25,8 +27,17 @@
   },
   "homepage": "https://github.com/24520637/LAB6_WebDev#readme",
   "dependencies": {
+    "@ai-sdk/google": "^4.0.145",
     "@aws-sdk/client-s3": "^3.1169.0",
     "@aws-sdk/s3-request-presigner": "^3.1169.0",
+    "@google/genai": "^3.11.1",
+    "@modelcontextprotocol/client": "^2.6.0",
+    "@modelcontextprotocol/node": "^2.1.3",
+    "@modelcontextprotocol/server": "^2.6.0",
+    "@playwright/mcp": "^0.0.88",
+    "ai": "^7.1.14",
+    "chrome-devtools-mcp": "^1.17.0",
+    "diff": "^9.0.0",
     "express": "^5.3.0",
     "firebase": "^13.5.1",
     "firebase-admin": "^14.5.1",
