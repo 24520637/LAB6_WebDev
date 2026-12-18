@@ -10,6 +10,23 @@ afterEach(async () => {
   for (const cleanup of cleanups.splice(0).reverse()) await cleanup();
 });
 
+it('adapts modern MCP HTTP discovery and structured calls to native Google GenAI tools', async () => {
+  const server = createInspectorHttp(process.cwd());
+  server.listen(0, '127.0.0.1');
+  await once(server, 'listening');
+  cleanups.push(() => new Promise<void>((resolve, reject) => server.close((error) => error ? reject(error) : resolve())));
+  const url = new URL('http://127.0.0.1:' + (server.address() as AddressInfo).port + '/mcp');
+  const client = inspectorClient();
+  await client.connect(new StreamableHTTPClientTransport(url));
+  const { nativeReadOnlyTools } = await import('./native-gemini');
+  const adapter = nativeReadOnlyTools(client);
+  const definitions = await adapter.tool();
+  expect(definitions.functionDeclarations?.map((item) => item.name)).toEqual(['list_components', 'read_component']);
+  const output = await adapter.callTool([{ name: 'read_component', args: { path: 'src/ImageUpload.tsx' } }]);
+  expect(JSON.stringify(output)).toContain('src/ImageUpload.tsx');
+  expect(JSON.stringify(output)).toContain('sha256');
+});
+
 function inspectorClient() {
   const client = new Client({ name: 'lab6-test', version: '1.0.0' }, {
     versionNegotiation: { mode: { pin: protocolRevision } },
@@ -17,6 +34,26 @@ function inspectorClient() {
   cleanups.push(() => client.close());
   return client;
 }
+
+it('keeps all raw subprocess stdout lines valid JSON-RPC and diagnostics on stderr', async () => {
+  const child = spawn(process.execPath, ['--import', 'tsx', 'agent/mcp-main.ts', 'stdio'], { windowsHide: true });
+  let stdout = '';
+  let stderr = '';
+  child.stdout.setEncoding('utf8').on('data', (data: string) => { stdout += data; });
+  child.stderr.setEncoding('utf8').on('data', (data: string) => { stderr += data; });
+  child.stdin.write(JSON.stringify({ jsonrpc: '2.0', id: 7, method: 'initialize', params: {
+    protocolVersion: '2025-11-25', capabilities: {}, clientInfo: { name: 'fixture', version: '1' },
+  } }) + '\n');
+  try {
+    await expect.poll(() => stdout.includes('\n'), { timeout: 5_000 }).toBe(true);
+  } finally {
+    child.stdin.end();
+    await once(child, 'close');
+  }
+  const frames = stdout.trim().split('\n').map((line) => JSON.parse(line));
+  expect(frames).toEqual([expect.objectContaining({ jsonrpc: '2.0', id: 7, error: expect.any(Object) })]);
+  expect(stderr).toContain('Lab 6 UI inspector started on stdio.');
+}, 10_000);
 
 it('negotiates MCP 2026-07-28 over stdio and returns structured component data', async () => {
   const client = inspectorClient();
@@ -56,3 +93,4 @@ it('rejects mismatched Origin and supports modern HTTP tool recovery', async () 
   const reply = await client.callTool({ name: 'list_components', arguments: {} });
   expect(reply.structuredContent).toMatchObject({ paths: expect.arrayContaining(['src/AuthDialog.tsx']) });
 });
+import { spawn } from 'node:child_process';

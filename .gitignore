@@ -3,6 +3,7 @@ dist/
 coverage/
 test-results/
 playwright-report/
+.qa-sample/
 .env
 .env.*
 !.env.example

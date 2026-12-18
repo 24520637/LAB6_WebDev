@@ -1,6 +1,6 @@
 # Lab 6 | Himass & TanVuu Evidence Feed
 
-UIT - VNUHCM / S3T. The EX-1 branch builds on Exercises 0.1 and 0.2 and adds Sprint 2 Exercises 1.1 and 1.2.
+UIT - VNUHCM / S3T. EX-2 branches from EX-1 and adds Exercises 2.1 and 2.2.
 
 ## Run
 
@@ -54,6 +54,26 @@ The EX-0 Pusher client remains available for event producers. EX-1 serves an emp
 The course requires Mongoose 8. This branch pins its MongoDB driver to 6.22.0 for the timeout-related fix and restricts startup to standard connection strings with SCRAM if an auth mechanism is explicit. npm still reports the SRV and OIDC driver advisories against this dependency line. The app does not enable those connection modes. Review the dependency requirement before production deployment. [MongoDB SRV advisory](https://github.com/advisories/GHSA-qmhq-mh7j-xr7c) [MongoDB OIDC advisory](https://github.com/advisories/GHSA-c5cf-gf4q-92vj) [MongoDB timeout advisory](https://github.com/advisories/GHSA-77w5-j825-v4qm)
 
 Tests use fixture credentials and injected Firebase, R2 transport, and repository substitutes. The signer generates and verifies SigV4 fields locally. Live Cloudflare, Firebase, and MongoDB settings were unavailable, as were the exact reference contracts in Slides 24 and 25.
+
+## Exercises 2.1 and 2.2
+
+### Custom MCP UI inspector
+
+The split TypeScript v2 server implements the 2026-07-28 protocol. `list_components` enumerates a fixed set of React and CSS files. `read_component` returns validated structured source and its SHA-256 digest. Tool failures are returned as MCP results so the client can recover. Main entry points and dependencies are under `agent/`. [MCP v2 protocol migration](https://github.com/modelcontextprotocol/typescript-sdk/blob/main/docs/migration/support-2026-07-28.md)
+
+- For a stdio host, set its command to `node` and pass arguments `["node_modules/tsx/dist/cli.mjs", "agent/mcp-main.ts", "stdio"]` with this repo as the working directory. Select the 2026-07-28 protocol in the client. The process writes JSON-RPC to stdout and diagnostics to stderr.
+- Run `npm run mcp:http` to serve `http://127.0.0.1:4318/mcp`. Set `LAB_MCP_PORT` to change the port. Native clients can omit Origin. For a browser caller, set `LAB_MCP_ORIGIN` to its exact local HTTP origin. A different origin or Host receives 403.
+
+### Browser QA and Gemini
+
+Install a current stable Google Chrome, then run `npm run qa:sample` in one terminal. This creates a fresh production build in the ignored `.qa-sample/` directory with all service settings empty and serves the fictional feed at `http://127.0.0.1:4187/`. Keep it running for either browser QA mode.
+
+- `npm run qa:observe` collects evidence without a model key. Playwright MCP returns the desktop and 375 px accessibility trees. Chrome DevTools MCP records separate load and interaction traces, requested resources, available document metadata and console warnings or errors. The fixed test clicks Like on the disposable sample to produce interaction evidence. Metrics describe this local run. [Playwright MCP configuration](https://playwright.dev/mcp/configuration/options) [Chrome DevTools MCP tool reference](https://github.com/ChromeDevTools/chrome-devtools-mcp/blob/main/docs/tool-reference.md)
+- Set `GEMINI_API_KEY` in the server-side `.env.local` and run `npm run qa:review` for the bounded AI SDK agent. It uses Gemini with at most 20 model steps. Review sends the local sample evidence and any source it reads to the configured Gemini API. It uses the custom stdio inspector by default. To use HTTP, start the inspector and set `LAB_MCP_HTTP_URL` to its loopback endpoint. Choose a model with `LAB_GEMINI_MODEL`. [AI SDK agents](https://ai-sdk.dev/docs/agents/building-agents)
+- If the agent finds a concrete issue, its `applyPatch` tool pauses for developer review. The host displays an exact diff and requires the printed approval phrase in an interactive terminal. A denial or stale source digest leaves the component unchanged. The approved action replaces one unambiguous span in one allowlisted component. Inspect `git diff` and run the project checks after any approved edit.
+- With the HTTP inspector running, `npm run qa:gemini-http` uses `@google/genai` directly with its MCP adapter, restricted to the two read-only tools and four remote calls. [Google GenAI MCP integration](https://googleapis.github.io/js-genai/)
+
+The credential-free checks cover both real MCP transports, origin rejection, raw stdout framing, the native Gemini adapter's local discovery and tool calls, and a fixture model exercising the 20-step stop and patch approval. A credentialed Gemini run requires the developer's key. The browser accessibility tree helps inspect semantics. WCAG checks still use the axe and keyboard assertions in the Playwright suite.
 
 ## Check
 
