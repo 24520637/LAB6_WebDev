@@ -27,3 +27,19 @@
 > **Implementation** - Install `@sentry/react` and implement `initObservability` (using `Sentry.browserTracingIntegration()` when `VITE_SENTRY_DSN` is set) and `trackCoreWebVitals` (calling `Sentry.setMeasurement` with `millisecond` for LCP/INP and `none` for CLS).
 >
 > **Verification** - Run `npm run typecheck` and unit tests confirming `Sentry.init` is skipped when DSN is blank and called with tracing when configured.
+
+### T62.2 - Build Man Dan FC streak counter, standings delta and E2E regressions
+
+> **Prerequisites and files** - T62.1. Add `src/streak.ts`, `src/ManDanTracker.tsx`, `src/streak.test.ts`, `tests/streak.spec.ts`, and edit `src/App.tsx`, `src/styles.css`, and `README.md`.
+>
+> **Implementation** - Define Zod v4 schemas for match results, standings rows, and fan reactions. Implement `computeLosingStreak` and `computeStandingsDelta` (detecting 2nd-from-bottom status and points to 17th-place safety). Render `ManDanTracker` with accessible native `<button>` controls, live status announcements, and fan reaction stories.
+>
+> **Verification** - Run `npx vitest run src/streak.test.ts` and `npx playwright test tests/streak.spec.ts`.
+
+### T63.1 - Execute full verification pipeline and Lighthouse audit
+
+> **Prerequisites and files** - T62.2. Repository root.
+>
+> **Implementation** - Run `typecheck`, `lint`, `vitest`, `audit:workspace`, `build`, `playwright test`, and Lighthouse on the production bundle.
+>
+> **Verification** - Expect all checks to exit 0 and Lighthouse accessibility >= 95.

@@ -62,6 +62,11 @@ Tests use fixture credentials and injected Firebase, R2 transport, and repositor
 - **Optimistic evidence uploads:** Submitting evidence validates the file and caption locally, immediately inserts a pending optimistic card with local preview and live upload percentage, replaces it cleanly on server finalization (deduplicating if a Pusher `post-created` delta arrives first), and rolls back while revoking object URLs on error or cancellation.
 - **Live stories and Pusher publisher:** `server/stories.ts` adds a strict Mongoose 8 `Story` model indexed on `{ createdAt: -1, _id: -1 }` with `timestamps: true`. `server/realtime.ts` signs Pusher HTTP REST API requests with Node `crypto` when optional server-only `PUSHER_APP_ID`, `PUSHER_KEY`, `PUSHER_SECRET`, and `PUSHER_CLUSTER` variables are configured.
 
+## Homework 3 (HW3) - Man Dan FC Streak Tracker, CI/CD and Observability
+
+- **Man Dan FC Crisis & Table Tracker (`src/streak.ts`, `src/ManDanTracker.tsx`):** Zod v4 validated match results, consecutive losing-streak counter, 2nd-from-bottom relegation standings delta, and post-match fan reaction stories with Vitest streak-edge regression coverage (`src/streak.test.ts`) and Playwright E2E assertions (`tests/streak.spec.ts`).
+- **Sentry RUM & Core Web Vitals (`src/lib/observability.ts`):** Instruments `@sentry/react` with `browserTracingIntegration()` and `trackCoreWebVitals` for `LCP`, `INP`, and `CLS` when public `VITE_SENTRY_DSN` is configured.
+
 ## Exercises 2.1 and 2.2
 
 ### Custom MCP UI inspector

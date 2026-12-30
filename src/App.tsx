@@ -5,6 +5,7 @@ import { auth } from './auth';
 import { AuthDialog } from './AuthDialog';
 import { EvidenceUploadForm } from './EvidenceUploadForm';
 import { PostStream, StoriesStrip } from './FeedSections';
+import { ManDanTracker } from './ManDanTracker';
 import {
   beginOptimisticPost,
   mergePost,
@@ -108,6 +109,7 @@ export function App() {
         {!hasApi && <p className="sample-note">Sample feed · Fictional records for this lab</p>}
       </header>
       <StoriesStrip stories={stories} />
+      <ManDanTracker />
       <div className="feed-grid">
         <EvidenceUploadForm
           key={user?.uid ?? 'guest'}
