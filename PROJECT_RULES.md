@@ -65,3 +65,10 @@ UIT - VNUHCM / S3T. This handbook consolidates the supplied Part 1 and Part 2 ru
 - Expose `POST /api/v2/media/sign` for short-lived Cloudflare R2 or AWS S3 presigned PUT URLs (TTL at most 300 seconds, locked `Content-Type`) and protect all mutation routes (`POST /api/v2/media/sign`, `POST /api/v2/posts`, `PATCH /api/v2/posts/:id/verification`, `POST /api/v2/stories`, `POST /api/v2/media/avatar`) with Firebase v10+ Bearer token authentication returning HTTP 401 on missing or invalid tokens.
 - Maintain zero legacy debt: no GridFS libraries, no `*.herokuapp.com` endpoints, no `ReactDOM.render`, no Node `form-data` in client bundles, and no secrets in tracked files or `VITE_*` variables.
 - Keep all project documentation in English using short hyphens (`-`) in prose, record standalone prompts in `AI_PROMPTS.md`, and log at least three verified HW1 AI failures with correction commit hashes in `AI_FAILURE_AUDIT.md`.
+
+## Homework 2 capstone requirements for HW2
+
+- Build a custom Web-Dev MCP Server (`agent/hw2-mcp.ts`) on branch `HW2` using `@modelcontextprotocol/server` and `zod/v4` targeting MCP `2026-07-28`.
+- Expose three typed MCP tools via `server.registerTool()` with `inputSchema`, `outputSchema`, and `structuredContent`: `scan_env_secrets` (read-only), `audit_wcag_route` (read-only Playwright accessibility route audit), and `propose_a11y_patch` (mutating unified diff proposal strictly gated behind human approval).
+- Build a bounded `ToolLoopAgent` controller (`agent/hw2-agent.ts`) enforcing `stopWhen: isStepCount(15)` and `toolApproval: { propose_a11y_patch: 'user-approval' }` so zero files are modified autonomously.
+- Enforce transport security: stdio diagnostics go strictly to `stderr` (`console.error`), and Streamable HTTP binds to `127.0.0.1` and validates `Origin` (HTTP 403 on mismatch).
