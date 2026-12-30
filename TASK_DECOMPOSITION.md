@@ -1,36 +1,24 @@
-# HW3 - Man Dan FC Streak Tracker, CI/CD and Observability work breakdown
+# HW6 - Full-Stack CI Quality Pipeline and Sentry Observability work breakdown
 
-**UIT - VNUHCM / S3T | Man Dan FC Crisis & Table Tracker + Sentry RUM | Branch HW3**
+**UIT - VNUHCM / S3T | GitHub Actions CI & Core Web Vitals Telemetry | Branch HW6**
 
-## T61 - HW3 rules and planning
+## T91 - HW6 rules and planning
 
-### T61.1 - Define HW3 tracker, CI and observability plan
+### T91.1 - Define HW6 CI quality gate and Core Web Vitals telemetry plan
 
 - **Files and work** - Update `PROJECT_RULES.md`, `TASK_DECOMPOSITION.md`, and `AI_PROMPTS.md`.
-- **Test and expected result** - Clear English WBS with short hyphens only.
+- **Test and expected result** - English prose with short hyphens only.
 
-## T62 - Sentry RUM and Man Dan FC Crisis Tracker
+## T92 - CI Quality Pipeline and Core Web Vitals instrumentation
 
-### T62.1 - Instrument Sentry RUM and Core Web Vitals
+### T92.1 - Upgrade GitHub Actions CI pipeline and Core Web Vitals telemetry
 
-- **Files and work** - Add `@sentry/react`, `src/lib/observability.ts`, `VITE_SENTRY_DSN` in `.env.example`, and initialize observability in `src/main.tsx`.
-- **Test and expected result** - `npm run typecheck` passes and unit tests verify `trackCoreWebVitals` calls `Sentry.setMeasurement`.
+- **Files and work** - Update `.github/workflows/ci.yml`, `src/lib/observability.ts`, `src/ManDanTracker.tsx`, `src/styles.css`, `README.md`, and add `src/lib/observability.test.ts`.
+- **Test and expected result** - Vitest verifies Core Web Vitals threshold boundaries (`LCP < 2500`, `INP < 200`, `CLS < 0.1`), Playwright passes streak-edge E2E assertions with zero console errors, and Lighthouse achieves accessibility >= 95.
 
-### T62.2 - Build Man Dan FC streak counter, standings delta and E2E regressions
+## T93 - HW6 verification and audit
 
-- **Files and work** - Add `src/streak.ts`, `src/ManDanTracker.tsx`, `src/streak.test.ts`, `tests/streak.spec.ts`, and wire into `src/App.tsx`, `src/styles.css`, and `README.md`.
-- **Test and expected result** - Vitest verifies streak-edge regressions (empty history, draw/win reset, 2nd-from-bottom delta) and Playwright verifies WCAG 2.2 AA and zero console warnings.
+### T93.1 - Record verified HW6 failures and push branch HW6
 
-## T63 - CI verification and Lighthouse
-
-### T63.1 - Execute full verification pipeline and Lighthouse audit
-
-- **Files and work** - Run `typecheck`, `lint`, `vitest`, `audit:workspace`, `build`, `playwright test`, and Lighthouse.
-- **Test and expected result** - All checks pass with Lighthouse accessibility >= 95.
-
-## T64 - HW3 AI failure audit and publication
-
-### T64.1 - Record verified HW3 failures and push branch HW3
-
-- **Files and work** - Append three reproduced HW3 failures with exact commit hashes to `AI_FAILURE_AUDIT.md` and push `HW3`.
-- **Test and expected result** - Clean working tree and matching local and remote `HW3` heads.
+- **Files and work** - Append three reproduced HW6 failures with exact commit hashes to `AI_FAILURE_AUDIT.md` and push `HW6`.
+- **Test and expected result** - Clean working tree and matching local and remote `HW6` heads.

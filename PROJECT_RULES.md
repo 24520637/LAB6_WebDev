@@ -72,3 +72,9 @@ UIT - VNUHCM / S3T. This handbook consolidates the supplied Part 1 and Part 2 ru
 - Instrument `@sentry/react` in `src/lib/observability.ts` with `browserTracingIntegration()` and Core Web Vitals (`LCP`, `INP`, `CLS`) measurement helpers.
 - Maintain GitHub Actions CI (`.github/workflows/ci.yml`) running `tsc --noEmit`, ESLint, Vitest streak-edge regression tests, workspace MCP audit, production build, and headless Playwright E2E tests on every push and pull request.
 - Achieve WCAG 2.2 AA compliance (Lighthouse accessibility >= 95), keep `.env.example` free of secrets, and record at least three verified HW3 failures in `AI_FAILURE_AUDIT.md`.
+
+## Homework 6 capstone requirements for HW6
+
+- Ship the named Full-Stack CI Quality Pipeline in `.github/workflows/ci.yml` executing TypeScript strict check, ESLint, Vitest unit/integration suite, MCP workspace audit, production build, and Playwright E2E tests on every push and pull request.
+- Extend `src/lib/observability.ts` with Core Web Vitals threshold checks (`LCP < 2500 ms`, `INP < 200 ms`, `CLS < 0.1`), `PerformanceObserver` instrumentation (`observeCoreWebVitals`), and Sentry RUM (`Sentry.init`, `browserTracingIntegration()`, `Sentry.setMeasurement`).
+- Display Core Web Vitals telemetry status in `ManDanTracker`, verify with `src/lib/observability.test.ts` and Playwright E2E + Lighthouse >= 95, and record at least three verified HW6 failures in `AI_FAILURE_AUDIT.md`.
