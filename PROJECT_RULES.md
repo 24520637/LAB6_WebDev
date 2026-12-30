@@ -52,3 +52,16 @@ UIT - VNUHCM / S3T. This handbook consolidates the supplied Part 1 and Part 2 ru
 - Run TypeScript, ESLint, Vitest and Playwright on pushes and pull requests. Exercise the defensive MCP audits on the repository and test intentional defects in temporary fixtures with synthetic values.
 - Publish structured MCP findings containing stable rule IDs and file locations. Do not emit source lines, credential values or absolute developer paths.
 - Treat career figures as dated observations with a defined survey population or measurement basis. Verify numerical claims against primary sources before quoting them.
+
+## Homework 1 capstone requirements for HW1
+
+- Deliver the full-stack #JusticeForHimassTanVuu Media Social Platform on branch HW1, building on the repository baseline in `src/`, `server/`, and `shared/`.
+- Use React 19 `createRoot`, TypeScript strict mode, and Zod v4 runtime validation across all user inputs, including authentication, evidence uploads, and incident story submissions.
+- Provide an interactive incident Stories carousel in `StoriesStrip` with accessible previous and next navigation controls, keyboard usability, and WCAG 2.2 AA compliance across desktop and narrow viewports.
+- Provide WCAG 2.2 AA compliant post cards in `PostStream` with semantic `<button>` controls, dynamic `aria-label` and `aria-pressed` states, stable `key={post._id}`, and zero browser console warnings or errors.
+- Implement a native browser `FormData` upload interface in `EvidenceUploadForm` and `ImageUpload` displaying real-time upload progress bars and dynamic optimistic updates with clean rollback on cancellation or error and deduplication against incoming realtime events.
+- Maintain clean delta-sync Pusher subscriptions in `usePusherDelta` with automatic cleanup (`unbind_all()`, `unsubscribe()`, `disconnect()`) and `_id` duplicate prevention, paired with a server-side Pusher REST publisher in `server/realtime.ts` using server-only credentials.
+- Serve Express 5 routes backed by Mongoose 8 `Post` and `Story` schemas with `timestamps: true`, `{ createdAt: -1, _id: -1 }` indexes, and `.lean()` read queries.
+- Expose `POST /api/v2/media/sign` for short-lived Cloudflare R2 or AWS S3 presigned PUT URLs (TTL at most 300 seconds, locked `Content-Type`) and protect all mutation routes (`POST /api/v2/media/sign`, `POST /api/v2/posts`, `PATCH /api/v2/posts/:id/verification`, `POST /api/v2/stories`, `POST /api/v2/media/avatar`) with Firebase v10+ Bearer token authentication returning HTTP 401 on missing or invalid tokens.
+- Maintain zero legacy debt: no GridFS libraries, no `*.herokuapp.com` endpoints, no `ReactDOM.render`, no Node `form-data` in client bundles, and no secrets in tracked files or `VITE_*` variables.
+- Keep all project documentation in English using short hyphens (`-`) in prose, record standalone prompts in `AI_PROMPTS.md`, and log at least three verified HW1 AI failures with correction commit hashes in `AI_FAILURE_AUDIT.md`.
