@@ -19,3 +19,11 @@
 > **Implementation** - Document the 3-tool MCP v2 server contract, 15-step `ToolLoopAgent` bound, HITL `propose_a11y_patch` gate, and transport security rules in `PROJECT_RULES.md` and `TASK_DECOMPOSITION.md`. Record the HW2 master WBS prompt in `AI_PROMPTS.md`.
 >
 > **Verification** - Confirm English prose, short hyphens only, and alignment with root `AGENTS.md`.
+
+### T52.1 - Implement 3-tool MCP v2 server over stdio and loopback HTTP
+
+> **Prerequisites and files** - T51.1. Add `agent/hw2-mcp.ts`, `agent/hw2-main.ts`, and update `package.json`.
+>
+> **Implementation** - Use `@modelcontextprotocol/server`, `@modelcontextprotocol/server/stdio` (`serveStdio`), and `zod/v4` to register `scan_env_secrets` (`readOnlyHint: true`), `audit_wcag_route` (`readOnlyHint: true`, restricted to loopback URLs), and `propose_a11y_patch` (`readOnlyHint: false`, unified diff generator with `requiresUserApproval: true`). Route all diagnostics to `console.error` and enforce `127.0.0.1` binding plus `Origin` 403 checks in Streamable HTTP.
+>
+> **Verification** - Run `npm run typecheck` and `npm run lint`. Confirm all three tools expose strict schemas and `structuredContent`.

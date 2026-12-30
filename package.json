@@ -13,6 +13,8 @@
     "dev:api": "tsx --env-file-if-exists=.env.local server/index.ts",
     "mcp:stdio": "tsx agent/mcp-main.ts stdio",
     "mcp:http": "tsx --env-file-if-exists=.env.local agent/mcp-main.ts http",
+    "hw2:mcp:stdio": "tsx agent/hw2-main.ts stdio",
+    "hw2:mcp:http": "tsx --env-file-if-exists=.env.local agent/hw2-main.ts http",
     "qa:sample": "tsx agent/sample.ts",
     "qa:observe": "tsx agent/qa-main.ts observe",
     "qa:review": "tsx --env-file-if-exists=.env.local agent/qa-main.ts review",
