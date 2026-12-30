@@ -68,6 +68,11 @@ Tests use fixture credentials and injected Firebase, R2 transport, and repositor
 - **Transport Security (`agent/hw2-main.ts`):** Run `npm run hw2:mcp:stdio` (all logs routed to `console.error`, pure JSON-RPC on `stdout`) or `npm run hw2:mcp:http` (bound to `127.0.0.1`, returning HTTP 403 on mismatched `Origin` or `Host`).
 - **Bounded QA Agent (`agent/hw2-agent.ts`):** Uses `ToolLoopAgent` with `stopWhen: isStepCount(15)` and `toolApproval: { propose_a11y_patch: 'user-approval' }`.
 
+## Homework 5 (HW5) - 3-Tool MCP Dev Agent and Playwright QA Contract
+
+- **Playwright Accessibility Tree Tool (`mcp-dev-agent/tools/auditWcag.ts`):** Exports `registerWcagTool(server)` and `parseA11ySnapshot(ariaSnapshot)` using headless Playwright `page.locator('body').ariaSnapshot()` restricted to loopback routes, returning `structuredContent: { violationCount, violations }`.
+- **3-Tool Permission Contract (`mcp-dev-agent/tools/permissionContract.ts`):** Enforces `readOnlyHint: true` (autonomous allowed) for `scan_env_secrets` and `audit_wcag_route`, and `readOnlyHint: false` (`autonomousPolicy: 'blocked'`, `toolApproval: 'user-approval'`) for `propose_a11y_patch`.
+
 ## Exercises 2.1 and 2.2
 
 ### Custom MCP UI inspector

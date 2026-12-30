@@ -18,3 +18,11 @@
 > **Implementation** - Record HW5 rules, WBS, and master prompt in English with short hyphens only.
 >
 > **Verification** - Confirm English prose and short hyphens only.
+
+### T82.1 - Implement registerWcagTool with Playwright ariaSnapshot and permission contract
+
+> **Prerequisites and files** - T81.1. Add `mcp-dev-agent/tools/auditWcag.ts`, `mcp-dev-agent/tools/permissionContract.ts`, `mcp-dev-agent/mcp-dev-agent.test.ts`, and update `tsconfig.json`, `vite.config.ts`, and `README.md`.
+>
+> **Implementation** - Register `audit_wcag_route` with headless Playwright `ariaSnapshot()` restricted to loopback URLs and enforce the 3-tool `readOnlyHint` and `user-approval` permission contract in `permissionContract.ts`.
+>
+> **Verification** - Run `npm run typecheck`, `npm run lint`, `npx vitest run mcp-dev-agent/mcp-dev-agent.test.ts`, and `npm run audit:workspace`.
