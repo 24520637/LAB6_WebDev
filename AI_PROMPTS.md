@@ -26,3 +26,11 @@
 > **Implementation** - Register `audit_wcag_route` with headless Playwright `ariaSnapshot()` restricted to loopback URLs and enforce the 3-tool `readOnlyHint` and `user-approval` permission contract in `permissionContract.ts`.
 >
 > **Verification** - Run `npm run typecheck`, `npm run lint`, `npx vitest run mcp-dev-agent/mcp-dev-agent.test.ts`, and `npm run audit:workspace`.
+
+### T83.1 - Record verified HW5 failures and push branch HW5
+
+> **Prerequisites and files** - T82.1. Update `AI_FAILURE_AUDIT.md` in the final commit.
+>
+> **Implementation** - Record three verified HW5 failures with exact correction hashes in `AI_FAILURE_AUDIT.md` and push `HW5`.
+>
+> **Verification** - Run `git status -sb` and `git ls-remote origin HW5`.
