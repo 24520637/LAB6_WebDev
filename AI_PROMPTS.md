@@ -26,3 +26,11 @@
 > **Implementation** - Update `.github/workflows/ci.yml` to run the named Full-Stack CI Quality Pipeline (`TypeScript Strict Check`, `Linter Check`, `Unit & Integration Tests`, `Workspace MCP Audit`, `Production Build`, `End-to-End Tests`). Add `WEB_VITAL_THRESHOLDS`, `evaluateWebVital`, and `observeCoreWebVitals` in `src/lib/observability.ts`, render live Core Web Vitals telemetry in `ManDanTracker`, and add unit tests in `src/lib/observability.test.ts`.
 >
 > **Verification** - Run `npm run typecheck`, `npm run lint`, `npx vitest run src/lib/observability.test.ts src/streak.test.ts`, `npm run audit:workspace`, `npm run build`, and `npx playwright test tests/streak.spec.ts`.
+
+### T93.1 - Record verified HW6 failures and push branch HW6
+
+> **Prerequisites and files** - T92.1. Update `AI_FAILURE_AUDIT.md` in the final commit.
+>
+> **Implementation** - Record three verified HW6 failures with exact correction hashes in `AI_FAILURE_AUDIT.md` and push `HW6`.
+>
+> **Verification** - Run `git status -sb` and `git ls-remote origin HW6`.
