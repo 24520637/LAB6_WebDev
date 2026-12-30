@@ -43,3 +43,11 @@
 > **Implementation** - Run `typecheck`, `lint`, `vitest`, `audit:workspace`, `build`, `playwright test`, and Lighthouse on the production bundle.
 >
 > **Verification** - Expect all checks to exit 0 and Lighthouse accessibility >= 95.
+
+### T64.1 - Record verified HW3 failures and push branch HW3
+
+> **Prerequisites and files** - T63.1. Update `AI_FAILURE_AUDIT.md` in the final commit.
+>
+> **Implementation** - Record three verified HW3 defects with exact correction hashes in `AI_FAILURE_AUDIT.md` and push branch `HW3`.
+>
+> **Verification** - Run `git status -sb` and `git ls-remote origin HW3`.
