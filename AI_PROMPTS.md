@@ -34,3 +34,11 @@
 > **Implementation** - Extract `EvidencePostCard` with `key={post._id}`, native `loading="lazy"` image preview, semantic `<button aria-pressed>` controls, and zero console debugging artifacts.
 >
 > **Verification** - Run `npx vitest run src/components/EvidencePostCard.test.tsx` and `npm run audit:workspace`.
+
+### T73.1 - Record verified HW4 failures and push branch HW4
+
+> **Prerequisites and files** - T72.2. Update `AI_FAILURE_AUDIT.md` in the final commit.
+>
+> **Implementation** - Record three verified HW4 failures with exact correction hashes in `AI_FAILURE_AUDIT.md` and push `HW4`.
+>
+> **Verification** - Run `git status -sb` and `git ls-remote origin HW4`.
