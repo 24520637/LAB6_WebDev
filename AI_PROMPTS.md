@@ -37,3 +37,11 @@
 > **Implementation** - Define a `RealtimePublisher` interface in `server/realtime.ts` with `publishPostCreated(post)`, `publishPostUpdated(post)`, and `publishStoryCreated(story)`. Implement a Pusher HTTP REST API publisher using native `fetch` and Node `node:crypto` (MD5 `body_md5` and HMAC-SHA256 `auth_signature` over sorted query parameters) targeting channel `evidence-feed` with a short `AbortSignal.timeout(5000)`. Export a `noopRealtime` fallback for local or unconfigured environments. Document server-only `PUSHER_APP_ID`, `PUSHER_KEY`, `PUSHER_SECRET`, and `PUSHER_CLUSTER` in `.env.example` without any `VITE_` prefix.
 >
 > **Verification** - Run `npm test`. In `server/realtime.test.ts`, stub `fetch` and verify the signed request URL, canonical HMAC-SHA256 query signature, JSON payload shape (`name`, `channel`, `data`), graceful handling of HTTP 500 or network timeouts, and zero network calls from `noopRealtime`.
+
+### T42.3 - Wire live stories and realtime events into Express 5 API
+
+> **Prerequisites and files** - T42.1 and T42.2. Edit `server/app.ts`, `server/index.ts`, and `server/app.test.ts`.
+>
+> **Implementation** - Extend `createApi` in `server/app.ts` to accept `stories` and `realtime` (defaulting to `noopRealtime`). Update `GET /api/v2/posts` to return `{ posts, stories }` from the repositories using `Promise.all`. Add `POST /api/v2/stories` after the Firebase Bearer auth middleware, requiring `moderator === true` (returning 403 otherwise) and validating the body with `storyInputSchema` (returning 400 on error and 201 with the saved story on success). Call `realtime.publishPostCreated`, `realtime.publishPostUpdated`, and `realtime.publishStoryCreated` after successful persistence, catching realtime errors so HTTP mutations remain resilient. Update `server/index.ts` to initialize `Story.init()` and configure `createPusherRealtime` when optional Pusher server variables are set.
+>
+> **Verification** - Run `npm run typecheck` and `npm test`. Verify in `server/app.test.ts` that `POST /api/v2/stories` returns 401 without a valid Bearer token, 403 for non-moderators, 400 for empty or oversized titles, and 201 for moderators; verify `GET /api/v2/posts` returns stories; and verify realtime publish callbacks fire on post creation, post verification, and story creation without failing HTTP responses if the publisher rejects.

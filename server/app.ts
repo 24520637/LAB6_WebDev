@@ -1,10 +1,12 @@
 import express, { type ErrorRequestHandler, type Request, type Response } from 'express';
 import multer from 'multer';
 import { z } from 'zod';
-import { finalizationSchema, imageMetadata, imageTypeSchema } from '../shared/media';
+import { finalizationSchema, imageMetadata, imageTypeSchema, storyInputSchema } from '../shared/media';
 import { HttpError } from './errors';
 import type { Posts } from './posts';
+import { noopRealtime, type RealtimePublisher } from './realtime';
 import { assertImageSignature, type MediaStorage } from './storage';
+import { emptyStories, type Stories } from './stories';
 import type { createTickets } from './tickets';
 
 type Viewer = { uid: string; name?: string; moderator?: boolean };
@@ -12,6 +14,8 @@ interface Services {
   verifyToken(token: string): Promise<Viewer>;
   storage: MediaStorage;
   posts: Posts;
+  stories?: Stories;
+  realtime?: RealtimePublisher;
   tickets: ReturnType<typeof createTickets>;
   browserOrigin: string;
 }
@@ -23,7 +27,9 @@ const parseAvatar = multer({
   limits: { fileSize: avatarLimit, files: 1, fields: 0, parts: 2, headerPairs: 32 },
 }).single('avatar');
 
-export function createApi({ verifyToken, storage, posts, tickets, browserOrigin }: Services) {
+export function createApi({
+  verifyToken, storage, posts, stories = emptyStories, realtime = noopRealtime, tickets, browserOrigin,
+}: Services) {
   const app = express();
   app.disable('x-powered-by');
   const router = express.Router();
@@ -46,7 +52,8 @@ export function createApi({ verifyToken, storage, posts, tickets, browserOrigin 
   });
 
   router.get('/posts', async (_req, res) => {
-    res.json({ posts: await posts.list(), stories: [] });
+    const [feedPosts, feedStories] = await Promise.all([posts.list(), stories.list()]);
+    res.json({ posts: feedPosts, stories: feedStories });
   });
 
   router.use(async (req, res, next) => {
@@ -80,6 +87,15 @@ export function createApi({ verifyToken, storage, posts, tickets, browserOrigin 
     await storage.publish(claim.id, claim);
     const author = viewer.name?.trim().slice(0, 80) || 'Community member';
     const saved = await posts.create({ uploadId: claim.id, authorUid: viewer.uid, author, caption, mediaUrl });
+    await realtime.publishPostCreated(saved).catch(() => {});
+    res.status(201).json(saved);
+  });
+
+  router.post('/stories', json, async (req, res: Response<unknown, { viewer: Viewer }>) => {
+    if (res.locals.viewer.moderator !== true) throw new HttpError(403, 'Moderator access is required.');
+    const { title } = storyInputSchema.parse(req.body);
+    const saved = await stories.create({ authorUid: res.locals.viewer.uid, title });
+    await realtime.publishStoryCreated(saved).catch(() => {});
     res.status(201).json(saved);
   });
 
@@ -88,6 +104,7 @@ export function createApi({ verifyToken, storage, posts, tickets, browserOrigin 
     const { verified } = verificationSchema.parse(req.body);
     const post = await posts.verify(objectId.parse(req.params.id), verified);
     if (!post) throw new HttpError(404, 'Post not found.');
+    await realtime.publishPostUpdated(post).catch(() => {});
     res.json(post);
   });
 

@@ -6,7 +6,9 @@ import mongoose from 'mongoose';
 import { z } from 'zod';
 import { createApi } from './app';
 import { mongoPosts, Post } from './posts';
+import { createPusherRealtime, noopRealtime } from './realtime';
 import { createR2Storage } from './storage';
+import { mongoStories, Story } from './stories';
 import { createTickets } from './tickets';
 
 const env = z.object({
@@ -25,6 +27,10 @@ const env = z.object({
     return !url.search && !url.hash && !url.username && !url.password;
   }),
   UPLOAD_TICKET_SECRET: z.string().min(32),
+  PUSHER_APP_ID: z.string().min(1).optional(),
+  PUSHER_KEY: z.string().min(1).optional(),
+  PUSHER_SECRET: z.string().min(1).optional(),
+  PUSHER_CLUSTER: z.string().regex(/^[a-z0-9-]+$/).optional(),
 }).parse(process.env);
 
 const parameters = new URLSearchParams(env.MONGODB_URI.split('?')[1]);
@@ -41,14 +47,24 @@ const client = new S3Client({
   credentials: { accessKeyId: env.R2_ACCESS_KEY_ID, secretAccessKey: env.R2_SECRET_ACCESS_KEY },
 });
 const firebase = getAuth(initializeApp({ credential: applicationDefault(), projectId: env.FIREBASE_PROJECT_ID }));
+const realtime = env.PUSHER_APP_ID && env.PUSHER_KEY && env.PUSHER_SECRET && env.PUSHER_CLUSTER
+  ? createPusherRealtime({
+    appId: env.PUSHER_APP_ID,
+    key: env.PUSHER_KEY,
+    secret: env.PUSHER_SECRET,
+    cluster: env.PUSHER_CLUSTER,
+  })
+  : noopRealtime;
 const app = createApi({
   verifyToken: (token) => firebase.verifyIdToken(token),
   posts: mongoPosts,
+  stories: mongoStories,
+  realtime,
   storage: createR2Storage(client, env.R2_STAGING_BUCKET, env.R2_MEDIA_BUCKET, env.R2_CDN_BASE_URL),
   tickets: createTickets(env.UPLOAD_TICKET_SECRET),
   browserOrigin: env.APP_ORIGIN,
 });
 await mongoose.connect(env.MONGODB_URI, { serverSelectionTimeoutMS: 5_000 });
-await Post.init();
+await Promise.all([Post.init(), Story.init()]);
 const server = createServer({ requestTimeout: 15_000, headersTimeout: 10_000 }, app);
 server.listen(env.API_PORT, env.API_HOST);
