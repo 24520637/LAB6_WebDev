@@ -9,6 +9,15 @@ test('mounts a clean evidence feed with keyboard controls and stable, shareable 
   });
   await page.goto('/');
   await expect(page.getByRole('heading', { name: 'Evidence feed' })).toBeVisible();
+  const prevStory = page.getByRole('button', { name: 'Previous story' });
+  const nextStory = page.getByRole('button', { name: 'Next story' });
+  await expect(prevStory).toBeDisabled();
+  await expect(nextStory).toBeEnabled();
+  await nextStory.click();
+  await expect(prevStory).toBeEnabled();
+  await expect(page.locator('.story-status')).toContainText('Incident 2 of 3');
+  await prevStory.click();
+  await expect(prevStory).toBeDisabled();
   await expect(page.locator('article')).toHaveCount(2);
   const post = page.locator('#post-sample-2');
   const like = post.getByRole('button', { name: 'Like post by Community Desk' });
