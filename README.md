@@ -1,6 +1,6 @@
 # Lab 6 | Himass & TanVuu Evidence Feed
 
-UIT - VNUHCM / S3T. EX-3 builds on EX-2 and adds Exercises 3.1 and 3.2.
+UIT - VNUHCM / S3T. Branch HW1 delivers the Homework 1 full-stack #JusticeForHimassTanVuu Media Social Platform on top of the EX-3 baseline.
 
 ## Run
 
@@ -39,10 +39,11 @@ npm run dev
 
 ### HTTP contract
 
-- `GET /api/v2/posts` returns the newest 100 posts and a stories array. A post exposes `_id`, `author`, `caption`, ISO `createdAt`, `verified` and HTTPS `imageUrl`.
+- `GET /api/v2/posts` returns the newest 100 posts and newest 50 incident stories. A post exposes `_id`, `author`, `caption`, ISO `createdAt`, `verified` and HTTPS `imageUrl`.
 - `POST /api/v2/media/sign` accepts a Bearer token and `{ mime, bytes }` for JPEG, PNG or WebP from 1 byte to 5 MiB. It returns `{ uploadUrl, headers, mediaUrl, ticket }`.
-- `POST /api/v2/posts` accepts a Bearer token and `{ caption, mediaUrl, ticket }`. It verifies and publishes the uploaded object, then returns the saved post. Retries reuse the same post while the ticket remains valid.
-- `PATCH /api/v2/posts/:id/verification` accepts a Bearer token with a moderator claim and `{ verified }`. It returns the updated post.
+- `POST /api/v2/posts` accepts a Bearer token and `{ caption, mediaUrl, ticket }`. It verifies and publishes the uploaded object, persists the post, broadcasts `post-created`, and returns the saved post. Retries reuse the same post while the ticket remains valid.
+- `PATCH /api/v2/posts/:id/verification` accepts a Bearer token with a moderator claim and `{ verified }`. It updates verification, broadcasts `post-updated`, and returns the updated post.
+- `POST /api/v2/stories` accepts a Bearer token with a moderator claim and `{ title }`. It persists a Mongoose 8 `Story` document, broadcasts `story-created`, and returns the saved story.
 - `POST /api/v2/media/avatar` accepts a Bearer token and one multipart `avatar` file. There is a 256 KiB cap and a four-upload in-process concurrency cap. It returns `{ mediaUrl }` for a valid image signature.
 
 Signing binds the staging URL to the exact MIME and byte count for 120 seconds and requires a create-only PUT. The separate 15-minute finalization ticket binds the object to the Firebase UID. The API compares the caller's CDN URL with its own derived URL, then compares R2 metadata to the ticket and reads at most a 12-byte image prefix. An ETag condition ties that inspection to the storage-side copy. MongoDB persists the resulting CDN URL, caption, author UID and state, with a unique upload ID for retries. Full image decoding and content moderation remain separate concerns. [R2 S3 compatibility](https://developers.cloudflare.com/r2/api/s3/api/)
@@ -54,6 +55,12 @@ The EX-0 Pusher client remains available for event producers. EX-1 serves an emp
 The course requires Mongoose 8. This branch pins its MongoDB driver to 6.22.0 for the timeout-related fix and restricts startup to standard connection strings with SCRAM if an auth mechanism is explicit. npm still reports the SRV and OIDC driver advisories against this dependency line. The app does not enable those connection modes. Review the dependency requirement before production deployment. [MongoDB SRV advisory](https://github.com/advisories/GHSA-qmhq-mh7j-xr7c) [MongoDB OIDC advisory](https://github.com/advisories/GHSA-c5cf-gf4q-92vj) [MongoDB timeout advisory](https://github.com/advisories/GHSA-77w5-j825-v4qm)
 
 Tests use fixture credentials and injected Firebase, R2 transport, and repository substitutes. The signer generates and verifies SigV4 fields locally. Live Cloudflare, Firebase, and MongoDB settings were unavailable, as were the exact reference contracts in Slides 24 and 25.
+
+## Homework 1 (HW1) additions
+
+- **Incident Stories carousel:** `StoriesStrip` renders an accessible horizontal scroll-snap carousel (`aria-roledescription="carousel"`) with semantic `Previous story` and `Next story` buttons, selectable story milestones with `aria-pressed`, and a live status announcement.
+- **Optimistic evidence uploads:** Submitting evidence validates the file and caption locally, immediately inserts a pending optimistic card with local preview and live upload percentage, replaces it cleanly on server finalization (deduplicating if a Pusher `post-created` delta arrives first), and rolls back while revoking object URLs on error or cancellation.
+- **Live stories and Pusher publisher:** `server/stories.ts` adds a strict Mongoose 8 `Story` model indexed on `{ createdAt: -1, _id: -1 }` with `timestamps: true`. `server/realtime.ts` signs Pusher HTTP REST API requests with Node `crypto` when optional server-only `PUSHER_APP_ID`, `PUSHER_KEY`, `PUSHER_SECRET`, and `PUSHER_CLUSTER` variables are configured.
 
 ## Exercises 2.1 and 2.2
 

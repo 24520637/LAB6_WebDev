@@ -61,3 +61,19 @@
 > **Implementation** - Extend `src/feed.ts` with `FeedPostProps` and pure state transition helpers: `beginOptimisticPost` prepends a pending post with a temporary client ID (`optimistic-...`), local `blob:` preview URL, and uploading status; `settleOptimisticPost` replaces the temporary entry with the server-confirmed `PostProps` and deduplicates if a Pusher `post-created` event already inserted that server `_id`; `rollbackOptimisticPost` removes the temporary entry on failure or abort. Update `EvidenceUploadForm` to create the local preview URL, trigger optimistic insertion on submit, report live progress to both the form `<progress>` bar and optimistic card, settle on success, roll back on error or cancel, and always revoke the object URL in `finally`. Disable post actions on pending optimistic cards and mark them with `aria-busy="true"` and an uploading badge.
 >
 > **Verification** - Run `npm test`. In `src/feed.test.ts`, test optimistic insertion, progress updates, replacement on confirmation, deduplication when Pusher delivers the confirmed post before HTTP finalization settles, and rollback on failure.
+
+### T43.3 - Update E2E upload coverage and architecture README
+
+> **Prerequisites and files** - T43.1 and T43.2. Edit `tests/direct-upload.spec.ts` and `README.md`.
+>
+> **Implementation** - Update `tests/direct-upload.spec.ts` to assert that during the in-flight R2 PUT request, an optimistic uploading article appears immediately alongside the progress bar, transitions smoothly into the confirmed server article on finalization, and rolls back cleanly with an error status when storage returns HTTP 500. Update `README.md` with Homework 1 architecture, endpoints, optimistic upload lifecycle, and server Pusher configuration.
+>
+> **Verification** - Run `npm run build` and `npm run test:e2e`. Expect all Playwright tests to pass with zero console warnings or errors and zero axe WCAG 2.2 AA violations.
+
+### T44.1 - Execute full verification gates
+
+> **Prerequisites and files** - T42.3 and T43.3. Repository root.
+>
+> **Implementation** - Run the full local CI matrix: `npm run typecheck`, `npm run lint`, `npm test`, `npm run audit:workspace`, `npm run build`, and `npm run test:e2e`. Verify that all Markdown documentation uses English and short hyphens (`-`) in prose and contains zero secrets or retired legacy APIs.
+>
+> **Verification** - Confirm every command exits with status 0 and capture the exact pass counts for the final summary.
