@@ -18,3 +18,11 @@
 > **Implementation** - Record HW4 rules, WBS, and master prompt in English with short hyphens only.
 >
 > **Verification** - Review Markdown files for short hyphens and repo-grounded contracts.
+
+### T72.1 - Implement Express 5 POST /api/v2/media/sign-cloudinary with 3600s TTL
+
+> **Prerequisites and files** - T71.1. Add `server/routes/cloudinarySign.ts`, `server/cloudinarySign.test.ts`, and edit `server/app.ts`, `.env.example`, and `README.md`.
+>
+> **Implementation** - Mount `POST /api/v2/media/sign-cloudinary` behind the Firebase Bearer token guard returning HTTP 401 when unauthenticated, signing `folder` and `timestamp` with server-only `CLOUDINARY_API_SECRET` and returning `ttl: 3600`.
+>
+> **Verification** - Run `npx vitest run server/cloudinarySign.test.ts`.

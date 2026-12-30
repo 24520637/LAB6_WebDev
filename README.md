@@ -62,6 +62,11 @@ Tests use fixture credentials and injected Firebase, R2 transport, and repositor
 - **Optimistic evidence uploads:** Submitting evidence validates the file and caption locally, immediately inserts a pending optimistic card with local preview and live upload percentage, replaces it cleanly on server finalization (deduplicating if a Pusher `post-created` delta arrives first), and rolls back while revoking object URLs on error or cancellation.
 - **Live stories and Pusher publisher:** `server/stories.ts` adds a strict Mongoose 8 `Story` model indexed on `{ createdAt: -1, _id: -1 }` with `timestamps: true`. `server/realtime.ts` signs Pusher HTTP REST API requests with Node `crypto` when optional server-only `PUSHER_APP_ID`, `PUSHER_KEY`, `PUSHER_SECRET`, and `PUSHER_CLUSTER` variables are configured.
 
+## Homework 4 (HW4) - Signed Media Social Platform Contract
+
+- **Cloudinary Signed Direct Upload (`server/routes/cloudinarySign.ts`):** Exposes `POST /api/v2/media/sign-cloudinary` behind the Firebase v10+ Bearer token guard (HTTP 401 when missing or invalid), issuing SHA-1 signed upload parameters with a strict 1-hour ephemeral TTL (`ttl: 3600`) and server-only `CLOUDINARY_API_SECRET`.
+- **EvidencePostCard (`src/components/EvidencePostCard.tsx`):** Standalone WCAG 2.2 AA post card component with native `loading="lazy"` previews, semantic `<button aria-pressed>` controls, and zero console logging artifacts.
+
 ## Exercises 2.1 and 2.2
 
 ### Custom MCP UI inspector

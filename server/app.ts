@@ -5,6 +5,7 @@ import { finalizationSchema, imageMetadata, imageTypeSchema, storyInputSchema } 
 import { HttpError } from './errors';
 import type { Posts } from './posts';
 import { noopRealtime, type RealtimePublisher } from './realtime';
+import { createCloudinarySignRouter, type CloudinaryConfig } from './routes/cloudinarySign';
 import { assertImageSignature, type MediaStorage } from './storage';
 import { emptyStories, type Stories } from './stories';
 import type { createTickets } from './tickets';
@@ -16,6 +17,8 @@ interface Services {
   posts: Posts;
   stories?: Stories;
   realtime?: RealtimePublisher;
+  cloudinary?: CloudinaryConfig;
+  cloudinaryClock?: () => number;
   tickets: ReturnType<typeof createTickets>;
   browserOrigin: string;
 }
@@ -28,7 +31,7 @@ const parseAvatar = multer({
 }).single('avatar');
 
 export function createApi({
-  verifyToken, storage, posts, stories = emptyStories, realtime = noopRealtime, tickets, browserOrigin,
+  verifyToken, storage, posts, stories = emptyStories, realtime = noopRealtime, cloudinary, cloudinaryClock, tickets, browserOrigin,
 }: Services) {
   const app = express();
   app.disable('x-powered-by');
@@ -73,6 +76,7 @@ export function createApi({
     const { id, ticket } = tickets.issue(res.locals.viewer.uid, metadata);
     res.json({ ...await storage.sign(id, metadata), ticket });
   });
+  router.use('/media', json, createCloudinarySignRouter(cloudinary, cloudinaryClock));
 
   router.post('/posts', json, async (req, res: Response<unknown, { viewer: Viewer }>) => {
     const { caption, mediaUrl, ticket } = finalizationSchema.parse(req.body);
