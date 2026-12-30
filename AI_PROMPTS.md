@@ -29,3 +29,11 @@
 > **Implementation** - Follow the strict Zod v4 style in `shared/media.ts` to export `storyInputSchema` validating a strict object with a trimmed `title` between 1 and 140 characters. Follow the Mongoose 8 pattern in `server/posts.ts` to create `server/stories.ts` with a `Story` model using `{ strict: 'throw', timestamps: true, bufferCommands: false }` and a `{ createdAt: -1, _id: -1 }` index. Implement a `Stories` repository interface (`list` using `.lean()` sorted newest-first limited to 50 items, and `create`) returning `StoryProps` compatible with `src/feed.ts`.
 >
 > **Verification** - Run `npm run typecheck` and add schema unit tests in `server/app.test.ts` verifying `strict: 'throw'`, `timestamps: true`, the `{ createdAt: -1, _id: -1 }` index, and unknown field rejection.
+
+### T42.2 - Implement signed Pusher REST delta publisher
+
+> **Prerequisites and files** - T42.1. Add `server/realtime.ts`, `server/realtime.test.ts`, and update `.env.example`.
+>
+> **Implementation** - Define a `RealtimePublisher` interface in `server/realtime.ts` with `publishPostCreated(post)`, `publishPostUpdated(post)`, and `publishStoryCreated(story)`. Implement a Pusher HTTP REST API publisher using native `fetch` and Node `node:crypto` (MD5 `body_md5` and HMAC-SHA256 `auth_signature` over sorted query parameters) targeting channel `evidence-feed` with a short `AbortSignal.timeout(5000)`. Export a `noopRealtime` fallback for local or unconfigured environments. Document server-only `PUSHER_APP_ID`, `PUSHER_KEY`, `PUSHER_SECRET`, and `PUSHER_CLUSTER` in `.env.example` without any `VITE_` prefix.
+>
+> **Verification** - Run `npm test`. In `server/realtime.test.ts`, stub `fetch` and verify the signed request URL, canonical HMAC-SHA256 query signature, JSON payload shape (`name`, `channel`, `data`), graceful handling of HTTP 500 or network timeouts, and zero network calls from `noopRealtime`.
