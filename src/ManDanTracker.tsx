@@ -1,4 +1,5 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
+import { evaluateWebVital, observeCoreWebVitals, type WebVitalMetric } from './lib/observability';
 import {
   computeLosingStreak,
   computeStandingsDelta,
@@ -13,6 +14,11 @@ export function ManDanTracker() {
   const [matches, setMatches] = useState<MatchResult[]>(sampleMatches);
   const [standings, setStandings] = useState(sampleStandings);
   const [status, setStatus] = useState('');
+  const [lcp, setLcp] = useState<WebVitalMetric | null>(null);
+
+  useEffect(() => observeCoreWebVitals((metric) => {
+    if (metric.name === 'LCP') setLcp(metric);
+  }), []);
 
   const streak = computeLosingStreak(matches);
   const delta = computeStandingsDelta(standings, 'Man Dan FC');
@@ -75,6 +81,9 @@ export function ManDanTracker() {
     </div>
 
     <p role="status">{status}</p>
+    <p className="telemetry-bar" data-testid="cwv-telemetry">
+      Sentry RUM Core Web Vitals targets: LCP &lt; 2.5s ({lcp ? `${lcp.value} ms - ${evaluateWebVital(lcp)}` : 'monitoring'}), INP &lt; 200ms, CLS &lt; 0.1
+    </p>
 
     <ul className="fan-stories" aria-label="Post-match fan reaction stories">
       {sampleFanReactions.map((item) => <li key={item._id}>

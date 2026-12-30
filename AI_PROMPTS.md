@@ -18,3 +18,11 @@
 > **Implementation** - Record HW6 rules, WBS, and master prompt in English with short hyphens only.
 >
 > **Verification** - Confirm English prose and short hyphens only.
+
+### T92.1 - Upgrade GitHub Actions CI pipeline and Core Web Vitals telemetry
+
+> **Prerequisites and files** - T91.1. Edit `.github/workflows/ci.yml`, `src/lib/observability.ts`, `src/ManDanTracker.tsx`, `src/styles.css`, `README.md`, and add `src/lib/observability.test.ts`.
+>
+> **Implementation** - Update `.github/workflows/ci.yml` to run the named Full-Stack CI Quality Pipeline (`TypeScript Strict Check`, `Linter Check`, `Unit & Integration Tests`, `Workspace MCP Audit`, `Production Build`, `End-to-End Tests`). Add `WEB_VITAL_THRESHOLDS`, `evaluateWebVital`, and `observeCoreWebVitals` in `src/lib/observability.ts`, render live Core Web Vitals telemetry in `ManDanTracker`, and add unit tests in `src/lib/observability.test.ts`.
+>
+> **Verification** - Run `npm run typecheck`, `npm run lint`, `npx vitest run src/lib/observability.test.ts src/streak.test.ts`, `npm run audit:workspace`, `npm run build`, and `npx playwright test tests/streak.spec.ts`.

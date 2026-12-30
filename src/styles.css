@@ -75,3 +75,4 @@ dialog::backdrop { background: #190b29b0; }
 .metric-label { font-size: .82rem; color: var(--muted); }
 .metric-value { font-size: 1.35rem; color: var(--violet); }
 .fan-stories { margin: .6rem 0 0; padding-left: 1.2rem; display: grid; gap: .4rem; font-size: .92rem; }
+.telemetry-bar { margin-top: .5rem; font-size: .85rem; color: var(--muted); }

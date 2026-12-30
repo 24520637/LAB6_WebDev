@@ -67,6 +67,11 @@ Tests use fixture credentials and injected Firebase, R2 transport, and repositor
 - **Man Dan FC Crisis & Table Tracker (`src/streak.ts`, `src/ManDanTracker.tsx`):** Zod v4 validated match results, consecutive losing-streak counter, 2nd-from-bottom relegation standings delta, and post-match fan reaction stories with Vitest streak-edge regression coverage (`src/streak.test.ts`) and Playwright E2E assertions (`tests/streak.spec.ts`).
 - **Sentry RUM & Core Web Vitals (`src/lib/observability.ts`):** Instruments `@sentry/react` with `browserTracingIntegration()` and `trackCoreWebVitals` for `LCP`, `INP`, and `CLS` when public `VITE_SENTRY_DSN` is configured.
 
+## Homework 6 (HW6) - Full-Stack CI Quality Pipeline and Sentry Observability
+
+- **GitHub Actions CI (`.github/workflows/ci.yml`):** Named `Full-Stack CI Quality Pipeline` job (`quality-gate`) running `TypeScript Strict Check`, `Linter Check`, `Unit & Integration Tests`, `Workspace MCP Audit`, `Production Build`, and headless `End-to-End Tests`.
+- **Core Web Vitals Telemetry (`src/lib/observability.ts`, `src/lib/observability.test.ts`):** Adds `WEB_VITAL_THRESHOLDS` (`LCP < 2500 ms`, `INP < 200 ms`, `CLS < 0.1`), `evaluateWebVital`, and `PerformanceObserver`-backed `observeCoreWebVitals` wired into `ManDanTracker`.
+
 ## Exercises 2.1 and 2.2
 
 ### Custom MCP UI inspector
