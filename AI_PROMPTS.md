@@ -19,3 +19,11 @@
 > **Implementation** - Record the Man Dan FC Crisis Tracker, `@sentry/react` telemetry, and CI/CD requirements in `PROJECT_RULES.md` and `TASK_DECOMPOSITION.md`.
 >
 > **Verification** - Confirm English prose and short hyphens only.
+
+### T62.1 - Instrument Sentry RUM and Core Web Vitals
+
+> **Prerequisites and files** - T61.1. Edit `package.json`, `package-lock.json`, `.env.example`, `src/main.tsx`, and add `src/lib/observability.ts`.
+>
+> **Implementation** - Install `@sentry/react` and implement `initObservability` (using `Sentry.browserTracingIntegration()` when `VITE_SENTRY_DSN` is set) and `trackCoreWebVitals` (calling `Sentry.setMeasurement` with `millisecond` for LCP/INP and `none` for CLS).
+>
+> **Verification** - Run `npm run typecheck` and unit tests confirming `Sentry.init` is skipped when DSN is blank and called with tracing when configured.

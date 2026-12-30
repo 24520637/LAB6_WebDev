@@ -40,6 +40,7 @@
     "@modelcontextprotocol/node": "^2.1.3",
     "@modelcontextprotocol/server": "^2.6.0",
     "@playwright/mcp": "^0.0.88",
+    "@sentry/react": "^11.30.0",
     "ai": "^7.1.14",
     "chrome-devtools-mcp": "^1.17.0",
     "diff": "^9.0.0",
