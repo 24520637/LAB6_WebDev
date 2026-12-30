@@ -12,6 +12,8 @@ export type ImageMetadata = z.infer<typeof imageMetadata>;
 
 export const mediaUrlSchema = z.url({ protocol: /^https$/ }).max(2048);
 export const captionSchema = z.string().trim().min(1).max(500);
+export const storyTitleSchema = z.string().trim().min(1).max(140);
+export const storyInputSchema = z.strictObject({ title: storyTitleSchema });
 export const finalizationSchema = z.strictObject({
   caption: captionSchema,
   mediaUrl: mediaUrlSchema,

@@ -21,3 +21,11 @@
 > **Implementation** - Add the Homework 1 capstone rules section to `PROJECT_RULES.md` covering React 19 strict mode, Zod v4 input validation, WCAG 2.2 AA Stories carousel and post cards, native `FormData` upload with progress and optimistic updates, Pusher delta sync with cleanup, Express 5 + Mongoose 8 backend schemas, `POST /api/v2/media/sign`, Firebase v10+ Bearer auth returning 401, and zero legacy debt. Append work packages `T41` through `T45` to `TASK_DECOMPOSITION.md` and record the HW1 master WBS prompt in `AI_PROMPTS.md`. Keep all prose in English with short hyphens only.
 >
 > **Verification** - Review `PROJECT_RULES.md`, `TASK_DECOMPOSITION.md`, and `AI_PROMPTS.md` to confirm English prose, short hyphens only, and clear repository-grounded contracts.
+
+### T42.1 - Define shared story validation and Mongoose 8 Story repository
+
+> **Prerequisites and files** - T41.1. Edit `shared/media.ts` and add `server/stories.ts`.
+>
+> **Implementation** - Follow the strict Zod v4 style in `shared/media.ts` to export `storyInputSchema` validating a strict object with a trimmed `title` between 1 and 140 characters. Follow the Mongoose 8 pattern in `server/posts.ts` to create `server/stories.ts` with a `Story` model using `{ strict: 'throw', timestamps: true, bufferCommands: false }` and a `{ createdAt: -1, _id: -1 }` index. Implement a `Stories` repository interface (`list` using `.lean()` sorted newest-first limited to 50 items, and `create`) returning `StoryProps` compatible with `src/feed.ts`.
+>
+> **Verification** - Run `npm run typecheck` and add schema unit tests in `server/app.test.ts` verifying `strict: 'throw'`, `timestamps: true`, the `{ createdAt: -1, _id: -1 }` index, and unknown field rejection.
