@@ -62,6 +62,12 @@ Tests use fixture credentials and injected Firebase, R2 transport, and repositor
 - **Optimistic evidence uploads:** Submitting evidence validates the file and caption locally, immediately inserts a pending optimistic card with local preview and live upload percentage, replaces it cleanly on server finalization (deduplicating if a Pusher `post-created` delta arrives first), and rolls back while revoking object URLs on error or cancellation.
 - **Live stories and Pusher publisher:** `server/stories.ts` adds a strict Mongoose 8 `Story` model indexed on `{ createdAt: -1, _id: -1 }` with `timestamps: true`. `server/realtime.ts` signs Pusher HTTP REST API requests with Node `crypto` when optional server-only `PUSHER_APP_ID`, `PUSHER_KEY`, `PUSHER_SECRET`, and `PUSHER_CLUSTER` variables are configured.
 
+## Homework 2 (HW2) - Custom Web-Dev MCP Server and QA Agent
+
+- **3-Tool MCP v2 Server (`agent/hw2-mcp.ts`):** Built with `@modelcontextprotocol/server` and `zod/v4` targeting `2026-07-28`. Registers `scan_env_secrets` (`readOnlyHint: true`), `audit_wcag_route` (`readOnlyHint: true`, restricted to loopback URLs), and `propose_a11y_patch` (`readOnlyHint: false`, generates unified diffs with `requiresUserApproval: true`).
+- **Transport Security (`agent/hw2-main.ts`):** Run `npm run hw2:mcp:stdio` (all logs routed to `console.error`, pure JSON-RPC on `stdout`) or `npm run hw2:mcp:http` (bound to `127.0.0.1`, returning HTTP 403 on mismatched `Origin` or `Host`).
+- **Bounded QA Agent (`agent/hw2-agent.ts`):** Uses `ToolLoopAgent` with `stopWhen: isStepCount(15)` and `toolApproval: { propose_a11y_patch: 'user-approval' }`.
+
 ## Exercises 2.1 and 2.2
 
 ### Custom MCP UI inspector

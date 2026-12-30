@@ -27,3 +27,19 @@
 > **Implementation** - Use `@modelcontextprotocol/server`, `@modelcontextprotocol/server/stdio` (`serveStdio`), and `zod/v4` to register `scan_env_secrets` (`readOnlyHint: true`), `audit_wcag_route` (`readOnlyHint: true`, restricted to loopback URLs), and `propose_a11y_patch` (`readOnlyHint: false`, unified diff generator with `requiresUserApproval: true`). Route all diagnostics to `console.error` and enforce `127.0.0.1` binding plus `Origin` 403 checks in Streamable HTTP.
 >
 > **Verification** - Run `npm run typecheck` and `npm run lint`. Confirm all three tools expose strict schemas and `structuredContent`.
+
+### T52.2 - Build bounded ToolLoopAgent with 15-step cap and HITL approval
+
+> **Prerequisites and files** - T52.1. Add `agent/hw2-agent.ts`, `agent/hw2.test.ts`, and update `README.md`.
+>
+> **Implementation** - Build `createHw2QaAgent` using `ToolLoopAgent` from `ai` with `stopWhen: isStepCount(15)` and `toolApproval: { propose_a11y_patch: 'user-approval' }`. Cover all three MCP tools, Streamable HTTP 403 origin rejection, 15-step termination, and HITL approval pause in `agent/hw2.test.ts`.
+>
+> **Verification** - Run `npx vitest run agent/hw2.test.ts` and `npm run audit:workspace`. Confirm all assertions pass with zero audit findings.
+
+### T53.1 - Run full HW2 verification pipeline
+
+> **Prerequisites and files** - T52.2. Repository root.
+>
+> **Implementation** - Run `npm run typecheck`, `npm run lint`, `npm test`, `npm run audit:workspace`, and `npm run build`.
+>
+> **Verification** - Confirm every gate exits with status 0.
