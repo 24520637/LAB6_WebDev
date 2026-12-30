@@ -65,3 +65,9 @@ UIT - VNUHCM / S3T. This handbook consolidates the supplied Part 1 and Part 2 ru
 - Expose `POST /api/v2/media/sign` for short-lived Cloudflare R2 or AWS S3 presigned PUT URLs (TTL at most 300 seconds, locked `Content-Type`) and protect all mutation routes (`POST /api/v2/media/sign`, `POST /api/v2/posts`, `PATCH /api/v2/posts/:id/verification`, `POST /api/v2/stories`, `POST /api/v2/media/avatar`) with Firebase v10+ Bearer token authentication returning HTTP 401 on missing or invalid tokens.
 - Maintain zero legacy debt: no GridFS libraries, no `*.herokuapp.com` endpoints, no `ReactDOM.render`, no Node `form-data` in client bundles, and no secrets in tracked files or `VITE_*` variables.
 - Keep all project documentation in English using short hyphens (`-`) in prose, record standalone prompts in `AI_PROMPTS.md`, and log at least three verified HW1 AI failures with correction commit hashes in `AI_FAILURE_AUDIT.md`.
+
+## Homework 4 capstone requirements for HW4
+
+- Implement the Cloudinary signed direct upload route (`server/routes/cloudinarySign.ts`) exposing `POST /api/v2/media/sign-cloudinary` protected by Firebase v10+ Bearer token verification (HTTP 401 when missing or invalid) with a strict 1-hour ephemeral TTL (`ttl: 3600`) and server-only `CLOUDINARY_API_SECRET`.
+- Deliver the standalone WCAG 2.2 AA `EvidencePostCard` component (`src/components/EvidencePostCard.tsx`) using `key={post._id}`, native lazy loading (`loading="lazy"`), semantic `<article>`, `<time dateTime>`, `<button aria-pressed>` verification control, and zero console logs.
+- Verify with Vitest unit/HTTP tests, `audit:workspace`, `vite build`, and Lighthouse >= 95 accessibility, and log at least three verified HW4 failures in `AI_FAILURE_AUDIT.md`.
