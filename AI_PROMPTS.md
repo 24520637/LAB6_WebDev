@@ -53,3 +53,11 @@
 > **Implementation** - Refactor `StoriesStrip` in `src/FeedSections.tsx` into a WCAG 2.2 AA incident Stories carousel (`aria-roledescription="carousel"`, `aria-labelledby="stories-heading"`). Provide semantic native `<button>` controls (`Previous story` and `Next story`) that step through incidents and disable cleanly at start and end boundaries, plus selectable story buttons with `aria-pressed` showing the active incident timestamp and summary in a status line. Style the horizontal track in `src/styles.css` using CSS scroll-snap and responsive widths so desktop and 375 px narrow viewports have zero document-level horizontal overflow.
 >
 > **Verification** - Run `npm run typecheck`, `npm run audit:workspace`, and `npm run test:e2e`. Verify keyboard stepping with Next and Previous buttons, active selection state, zero axe WCAG 2.2 AA violations, and `document.documentElement.scrollWidth === 375` on mobile viewport.
+
+### T43.2 - Implement dynamic optimistic updates with rollback and Pusher deduplication
+
+> **Prerequisites and files** - T43.1. Edit `src/feed.ts`, `src/EvidenceUploadForm.tsx`, `src/FeedSections.tsx`, `src/App.tsx`, `src/styles.css`, and `src/feed.test.ts`.
+>
+> **Implementation** - Extend `src/feed.ts` with `FeedPostProps` and pure state transition helpers: `beginOptimisticPost` prepends a pending post with a temporary client ID (`optimistic-...`), local `blob:` preview URL, and uploading status; `settleOptimisticPost` replaces the temporary entry with the server-confirmed `PostProps` and deduplicates if a Pusher `post-created` event already inserted that server `_id`; `rollbackOptimisticPost` removes the temporary entry on failure or abort. Update `EvidenceUploadForm` to create the local preview URL, trigger optimistic insertion on submit, report live progress to both the form `<progress>` bar and optimistic card, settle on success, roll back on error or cancel, and always revoke the object URL in `finally`. Disable post actions on pending optimistic cards and mark them with `aria-busy="true"` and an uploading badge.
+>
+> **Verification** - Run `npm test`. In `src/feed.test.ts`, test optimistic insertion, progress updates, replacement on confirmation, deduplication when Pusher delivers the confirmed post before HTTP finalization settles, and rollback on failure.

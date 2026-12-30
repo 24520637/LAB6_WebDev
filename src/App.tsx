@@ -5,19 +5,49 @@ import { auth } from './auth';
 import { AuthDialog } from './AuthDialog';
 import { EvidenceUploadForm } from './EvidenceUploadForm';
 import { PostStream, StoriesStrip } from './FeedSections';
-import { mergePost, mergeSnapshot, sampleFeed, type PostProps, type StoryProps } from './feed';
+import {
+  beginOptimisticPost,
+  mergePost,
+  mergeSnapshot,
+  rollbackOptimisticPost,
+  sampleFeed,
+  settleOptimisticPost,
+  updateOptimisticProgress,
+  type FeedPostProps,
+  type OptimisticDraft,
+  type PostProps,
+  type StoryProps,
+} from './feed';
 import { usePusherDelta } from './usePusherDelta';
 import { useSession } from './useSession';
 
 export function App() {
   const user = useSession();
-  const [posts, setPosts] = useState(hasApi ? [] : sampleFeed.posts);
+  const [posts, setPosts] = useState<FeedPostProps[]>(hasApi ? [] : sampleFeed.posts);
   const [stories, setStories] = useState(hasApi ? [] : sampleFeed.stories);
   const [loading, setLoading] = useState(hasApi);
   const [error, setError] = useState('');
   const [sessionError, setSessionError] = useState('');
   const [moderator, setModerator] = useState(false);
   const onPost = useCallback((post: PostProps) => setPosts((current) => mergePost(current, post)), []);
+  const onOptimisticStart = useCallback(
+    (draft: OptimisticDraft) => setPosts((current) => beginOptimisticPost(current, draft)),
+    [],
+  );
+  const onOptimisticProgress = useCallback(
+    (optimisticId: string, uploadProgress: number | null) =>
+      setPosts((current) => updateOptimisticProgress(current, optimisticId, uploadProgress)),
+    [],
+  );
+  const onOptimisticSettle = useCallback(
+    (optimisticId: string, confirmed: PostProps) =>
+      setPosts((current) => settleOptimisticPost(current, optimisticId, confirmed)),
+    [],
+  );
+  const onOptimisticRollback = useCallback(
+    (optimisticId: string) => setPosts((current) => rollbackOptimisticPost(current, optimisticId)),
+    [],
+  );
   const onStory = useCallback((story: StoryProps) => setStories((current) => [
     story, ...current.filter((item) => item._id !== story._id),
   ]), []);
@@ -79,7 +109,15 @@ export function App() {
       </header>
       <StoriesStrip stories={stories} />
       <div className="feed-grid">
-        <EvidenceUploadForm key={user?.uid ?? 'guest'} user={user} onPost={onPost} />
+        <EvidenceUploadForm
+          key={user?.uid ?? 'guest'}
+          user={user}
+          onPost={onPost}
+          onOptimisticStart={onOptimisticStart}
+          onOptimisticProgress={onOptimisticProgress}
+          onOptimisticSettle={onOptimisticSettle}
+          onOptimisticRollback={onOptimisticRollback}
+        />
         <PostStream posts={posts} loading={loading} error={error} canVerify={Boolean(user && moderator && hasApi)}
           onVerify={verify} />
       </div>

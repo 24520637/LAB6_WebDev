@@ -39,12 +39,14 @@ h1 { font-family: "Bahnschrift", "Segoe UI", sans-serif; font-size: clamp(2rem, 
 time, small { font-size: .875rem; color: var(--muted); }
 .feed-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.8fr); align-items: start; gap: 1rem; }
 .post { margin-top: .65rem; }
+.post.optimistic { border-style: dashed; border-color: #864ac3; }
 .post:target { outline: 3px solid #864ac3; }
 .post-meta { display: flex; align-items: flex-start; justify-content: space-between; gap: .6rem; flex-wrap: wrap; }
 .post p { margin-block: .8rem; overflow-wrap: anywhere; }
 .post img { width: 100%; aspect-ratio: 16 / 9; object-fit: contain; background: #e4dcee; display: block; margin-bottom: .8rem; }
 .badge { padding: .15rem .55rem; border-radius: 1rem; background: #eae3f1; color: #442d54; font-size: .82rem; }
 .verified { background: #dcf3e9; color: #20513b; }
+.uploading { background: #efe4ff; color: #422168; }
 .muted { color: var(--muted); margin-block: .4rem .7rem; }
 button { min-height: 2.75rem; padding: .35rem .7rem; border: 1px solid #9985ad; border-radius: .35rem; background: white; color: var(--ink); cursor: pointer; }
 button:disabled { color: #62596a; background: #eeeaf2; cursor: default; }
