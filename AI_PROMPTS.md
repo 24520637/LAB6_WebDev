@@ -43,3 +43,11 @@
 > **Implementation** - Run `npm run typecheck`, `npm run lint`, `npm test`, `npm run audit:workspace`, and `npm run build`.
 >
 > **Verification** - Confirm every gate exits with status 0.
+
+### T54.1 - Record verified HW2 failures and push branch HW2
+
+> **Prerequisites and files** - T53.1. Update `AI_FAILURE_AUDIT.md` in the final commit.
+>
+> **Implementation** - Record the three reproduced HW2 TypeScript and MCP v2 defects with original prompts, excerpts, root causes, fixes, retests, and exact correction commit hashes, then push `HW2`.
+>
+> **Verification** - Run `git status -sb` and `git ls-remote origin HW2`.
