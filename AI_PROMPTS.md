@@ -26,3 +26,11 @@
 > **Implementation** - Mount `POST /api/v2/media/sign-cloudinary` behind the Firebase Bearer token guard returning HTTP 401 when unauthenticated, signing `folder` and `timestamp` with server-only `CLOUDINARY_API_SECRET` and returning `ttl: 3600`.
 >
 > **Verification** - Run `npx vitest run server/cloudinarySign.test.ts`.
+
+### T72.2 - Extract WCAG 2.2 AA EvidencePostCard component and tests
+
+> **Prerequisites and files** - T72.1. Add `src/components/EvidencePostCard.tsx`, `src/components/EvidencePostCard.test.tsx`, and edit `src/FeedSections.tsx`.
+>
+> **Implementation** - Extract `EvidencePostCard` with `key={post._id}`, native `loading="lazy"` image preview, semantic `<button aria-pressed>` controls, and zero console debugging artifacts.
+>
+> **Verification** - Run `npx vitest run src/components/EvidencePostCard.test.tsx` and `npm run audit:workspace`.
