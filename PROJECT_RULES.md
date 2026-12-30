@@ -65,3 +65,10 @@ UIT - VNUHCM / S3T. This handbook consolidates the supplied Part 1 and Part 2 ru
 - Expose `POST /api/v2/media/sign` for short-lived Cloudflare R2 or AWS S3 presigned PUT URLs (TTL at most 300 seconds, locked `Content-Type`) and protect all mutation routes (`POST /api/v2/media/sign`, `POST /api/v2/posts`, `PATCH /api/v2/posts/:id/verification`, `POST /api/v2/stories`, `POST /api/v2/media/avatar`) with Firebase v10+ Bearer token authentication returning HTTP 401 on missing or invalid tokens.
 - Maintain zero legacy debt: no GridFS libraries, no `*.herokuapp.com` endpoints, no `ReactDOM.render`, no Node `form-data` in client bundles, and no secrets in tracked files or `VITE_*` variables.
 - Keep all project documentation in English using short hyphens (`-`) in prose, record standalone prompts in `AI_PROMPTS.md`, and log at least three verified HW1 AI failures with correction commit hashes in `AI_FAILURE_AUDIT.md`.
+
+## Homework 3 capstone requirements for HW3
+
+- Deliver the Man Dan FC Crisis and Table Tracker on branch `HW3` with real-time consecutive losing-streak counter, 2nd-from-bottom relegation standings delta, and post-match fan reaction stories validated with Zod v4.
+- Instrument `@sentry/react` in `src/lib/observability.ts` with `browserTracingIntegration()` and Core Web Vitals (`LCP`, `INP`, `CLS`) measurement helpers.
+- Maintain GitHub Actions CI (`.github/workflows/ci.yml`) running `tsc --noEmit`, ESLint, Vitest streak-edge regression tests, workspace MCP audit, production build, and headless Playwright E2E tests on every push and pull request.
+- Achieve WCAG 2.2 AA compliance (Lighthouse accessibility >= 95), keep `.env.example` free of secrets, and record at least three verified HW3 failures in `AI_FAILURE_AUDIT.md`.
