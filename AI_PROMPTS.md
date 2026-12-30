@@ -77,3 +77,11 @@
 > **Implementation** - Run the full local CI matrix: `npm run typecheck`, `npm run lint`, `npm test`, `npm run audit:workspace`, `npm run build`, and `npm run test:e2e`. Verify that all Markdown documentation uses English and short hyphens (`-`) in prose and contains zero secrets or retired legacy APIs.
 >
 > **Verification** - Confirm every command exits with status 0 and capture the exact pass counts for the final summary.
+
+### T45.1 - Record verified HW1 AI failures and publish branch HW1
+
+> **Prerequisites and files** - T44.1. Update `AI_FAILURE_AUDIT.md` in the final commit.
+>
+> **Implementation** - Append at least three real HW1 draft defects encountered and fixed during Homework 1 implementation to `AI_FAILURE_AUDIT.md`, documenting the date, prompt reference, faulty AI code excerpt, detection method, architectural root cause, manual fix, retest verification, and exact correction commit hash. Push `HW1` without modifying earlier exercise branches.
+>
+> **Verification** - Run `git status -sb`, `git log --oneline -n 10`, and `git ls-remote origin HW1`. Expect a clean working tree, atomic commits, and matching local and remote `HW1` heads.
