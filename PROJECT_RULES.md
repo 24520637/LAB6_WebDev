@@ -72,3 +72,9 @@ UIT - VNUHCM / S3T. This handbook consolidates the supplied Part 1 and Part 2 ru
 - Expose three typed MCP tools via `server.registerTool()` with `inputSchema`, `outputSchema`, and `structuredContent`: `scan_env_secrets` (read-only), `audit_wcag_route` (read-only Playwright accessibility route audit), and `propose_a11y_patch` (mutating unified diff proposal strictly gated behind human approval).
 - Build a bounded `ToolLoopAgent` controller (`agent/hw2-agent.ts`) enforcing `stopWhen: isStepCount(15)` and `toolApproval: { propose_a11y_patch: 'user-approval' }` so zero files are modified autonomously.
 - Enforce transport security: stdio diagnostics go strictly to `stderr` (`console.error`), and Streamable HTTP binds to `127.0.0.1` and validates `Origin` (HTTP 403 on mismatch).
+
+## Homework 5 capstone requirements for HW5
+
+- Implement `mcp-dev-agent/tools/auditWcag.ts` exposing `registerWcagTool(server)` for `audit_wcag_route` (`readOnlyHint: true`) backed by headless Playwright accessibility tree inspection (`ariaSnapshot()`) restricted to loopback routes and returning `structuredContent: { violationCount, violations }`.
+- Enforce the explicit 3-tool safety and permission contract in `mcp-dev-agent/tools/permissionContract.ts`: `scan_env_secrets` (`readOnlyHint: true`, autonomous allowed), `audit_wcag_route` (`readOnlyHint: true`, autonomous allowed), and `propose_a11y_patch` (`readOnlyHint: false`, blocked from autonomous execution, requiring `toolApproval: 'user-approval'`).
+- Verify real Playwright accessibility snapshot violation detection against a local HTML fixture and log at least three verified HW5 failures in `AI_FAILURE_AUDIT.md`.
